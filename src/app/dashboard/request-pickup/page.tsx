@@ -219,7 +219,7 @@ export default function RequestPickupPage() {
         <p className="mt-4 text-sm text-gray-500">Status: REQUESTED · Payment: UNPAID. An Admin will review your request.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <button onClick={() => router.push("/dashboard")} className="rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800">Back to Dashboard</button>
-          <button onClick={() => router.push("/admin/requests")} className="rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50">Done</button>
+          <button onClick={() => router.push("/dashboard")} className="rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50">Done</button>
         </div>
       </div>
     );
