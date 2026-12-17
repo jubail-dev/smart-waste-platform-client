@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 
 const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
@@ -41,6 +43,8 @@ export default function PublicFooter() {
             <li><Link href="/login" className="transition hover:text-white">Log in</Link></li>
             <li><Link href="/signup" className="transition hover:text-white">Create account</Link></li>
             <li><Link href="/login" className="transition hover:text-white">Request a pickup</Link></li>
+            <li><Link href="/privacy-policy" className="transition hover:text-white">Privacy policy</Link></li>
+            <li><Link href="/terms-and-conditions" className="transition hover:text-white">Terms & conditions</Link></li>
           </ul>
         </div>
 
