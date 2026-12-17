@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RequestPickupLink from "@/components/public-site/request-pickup-link";
 import { getPublicWasteCategories } from "@/lib/public-api";
 
 export const metadata = {
@@ -57,7 +58,7 @@ export default async function WasteCategoriesPage() {
                         This category is currently active for collection. The category description and rate shown here are maintained by the platform administrator.
                       </p>
                     </details>
-                    <Link href="/login" className="mt-5 inline-flex rounded-full bg-emerald-700 px-5 py-3 text-xs font-bold text-white transition hover:bg-emerald-800">Request this pickup ↗</Link>
+                    <RequestPickupLink className="mt-5 inline-flex rounded-full bg-emerald-700 px-5 py-3 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">Request this pickup ↗</RequestPickupLink>
                   </div>
                 </div>
               </article>
