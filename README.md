@@ -1,175 +1,266 @@
-# Smart Waste Collection & Recycling Platform — Client
+# Smart Waste Collection & Recycling Platform
 
-A role-based waste collection and recycling management platform being developed for Programming Hero Assignment 10 (CAT_0014).
+**Programming Hero — Assignment 10 (CAT_0014)**
 
-The client application uses Next.js App Router, TypeScript, Tailwind CSS, Better Auth, and MongoDB-backed authentication. It will provide public waste-service information and separate experiences for Customers, Operators, and Admins.
+A full-stack Smart Waste Collection & Recycling Platform designed to help households and businesses request waste collection services while allowing administrators and operators to manage collection, waste sorting, payments, and recycling activities.
 
-## Repositories
+## Project Repositories
 
-- **Client:** https://github.com/jubail-dev/smart-waste-platform-client
-- **Server:** https://github.com/jubail-dev/smart-waste-platform-server
-- **Project documentation:** https://github.com/jubail-dev/smart-waste-platform
+- **Main Repository:** https://github.com/jubail-dev/smart-waste-platform
+- **Frontend Repository:** https://github.com/jubail-dev/smart-waste-platform-client
+- **Backend Repository:** https://github.com/jubail-dev/smart-waste-platform-server
 
-## Technology stack
+## Project Structure
 
-### Client
-- Next.js 16.5.2 (App Router)
-- React
-- TypeScript
-- Tailwind CSS
-- Better Auth 1.7.30
-- MongoDB adapter for Better Auth
-- Better Auth JWT plugin
-- Google OAuth provider configuration
+```text
+smart-waste-platform/
+│
+├── smart-waste-platform-client/   # Next.js Frontend
+├── smart-waste-platform-server/   # Express.js Backend
+├── docs/                          # Project Documentation
+└── README.md
+```
 
-### Backend
-- Node.js with Express.js (ES modules)
-- MongoDB Atlas and Mongoose
-- JWT verification using the Better Auth JWKS endpoint and `jose`
-- Stripe for payment processing (planned integration)
-- Cloudinary for image hosting (planned integration)
-- Gemini AI assistant (planned integration)
+## Technology Stack
 
-## Current implementation status
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS, Shadcn UI |
+| Authentication | Better Auth, JWT |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Payment Gateway | Stripe (Planned) |
+| AI Integration | Google Gemini (Planned) |
+| Image Hosting | Cloudinary (Planned) |
+| Charts | Recharts (Planned) |
+| Version Control | Git, GitHub |
 
-This project is under active development. The sections below distinguish implemented setup from flows that still require end-to-end testing.
+## User Roles
 
-### Client authentication setup
+The platform supports exactly three types of users:
+
+### 1. Customer
+- Register and log in.
+- Browse available waste categories.
+- Request waste collection.
+- Track collection requests.
+- View collection history.
+- Make payments.
+- View personal dashboard and profile.
+
+### 2. Operator
+- View assigned collection requests.
+- Schedule waste pickups.
+- Record actual collected waste quantities.
+- Upload collection proof.
+- Record recycling information.
+- Complete assigned collection tasks.
+
+### 3. Admin
+- Manage customers and operators.
+- Manage waste categories.
+- Manage collection areas.
+- Approve or reject collection requests.
+- Assign operators.
+- Monitor payments and recycling activities.
+- View platform statistics and reports.
+
+## Development Progress
+
+**Current Phase: Authentication Foundation & Customer Dashboard API**
+
+The project is under active development. The following features have been implemented and pushed to their respective GitHub repositories.
+
+### Frontend Progress
+
 - [x] Next.js App Router project initialized.
-- [x] MongoDB client connection utility created.
-- [x] Better Auth configured with the MongoDB adapter.
-- [x] Email and password authentication enabled in configuration.
-- [x] Google social provider credentials configured through environment variables.
-- [x] Customer is the default role; the role field is not accepted as a public sign-up input.
-- [x] Optional phone field added to the Better Auth user configuration.
-- [x] Better Auth API route created at `/api/auth/[...all]`.
-- [x] Better Auth JWT plugin enabled.
-- [x] JWKS endpoint responds at `/api/auth/jwks`.
-- [x] Reusable authentication client created.
-- [x] Signup page with email/password and Google sign-up action created.
-- [x] Login page created.
-- [x] TypeScript check completed successfully after the latest auth-page changes.
+- [x] TypeScript configured.
+- [x] MongoDB connection utility created.
+- [x] Better Auth configured with MongoDB adapter.
+- [x] Better Auth JWT plugin configured.
+- [x] Customer role configured as the default registration role.
+- [x] Public registration restricted from selecting Admin or Operator roles.
+- [x] Phone number added to registration configuration.
+- [x] Email and password signup interface implemented.
+- [x] Email and password login interface implemented.
+- [x] Google signup and login actions added.
+- [x] Authentication callback page created.
+- [x] Role-based dashboard redirection configured.
+- [x] Customer dashboard route file created.
+- [x] TypeScript check completed successfully after the latest changes.
+- [x] Latest frontend changes committed and pushed to GitHub.
 
-### Backend foundation
-- [x] Express server and health-check endpoint created.
-- [x] MongoDB Atlas connection verified.
-- [x] CORS, Helmet, JSON parsing, and API rate limiting configured.
-- [x] Mongoose models created for WasteCategory, CollectionArea, CollectionRequest, Payment, RecyclingRecord, and Notification.
-- [x] JWT verification middleware created using the frontend JWKS endpoint.
-- [x] Protected test endpoint created at `GET /api/protected`.
-- [x] Protected endpoint returns an unauthorized response when no Bearer token is supplied.
+### Backend Progress
 
-## Authentication configuration
+- [x] Express.js server configured.
+- [x] ES Module structure configured.
+- [x] MongoDB Atlas connection established.
+- [x] Mongoose models created for:
+  - WasteCategory
+  - CollectionArea
+  - CollectionRequest
+  - Payment
+  - RecyclingRecord
+  - Notification
+- [x] CORS configured.
+- [x] Helmet security middleware configured.
+- [x] JSON and URL-encoded body parsing configured.
+- [x] API rate limiting configured.
+- [x] Better Auth JWKS-based JWT verification middleware created.
+- [x] Protected test endpoint created.
+- [x] Missing-token protection tested.
+- [x] Customer dashboard API endpoint created.
+- [x] Customer routes mounted in the Express application.
+- [x] Latest backend changes committed and pushed to GitHub.
 
-The client authentication API is served from:
+### Current API Endpoints
 
-```text
-http://localhost:3000/api/auth
-```
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Backend health check |
+| GET | `/api/protected` | Protected JWT verification test |
+| GET | `/api/customer/dashboard` | Customer dashboard statistics and recent requests |
 
-The backend is configured to retrieve the public signing keys from:
+**Authentication:** Protected endpoints require a valid Bearer JWT token.
 
-```text
-http://localhost:3000/api/auth/jwks
-```
+Example:
 
-The backend's protected test endpoint is:
-
-```text
-GET http://localhost:5000/api/protected
+```http
 Authorization: Bearer <token>
 ```
 
-A missing-token response has been checked. A successful real-user login, token retrieval, and Express verification—including the actual JWT issuer and audience claims—still need end-to-end verification.
+## Pending Authentication Tests
 
-## Local development
+The following tests are still required:
 
-### 1. Clone the client repository
+- [ ] Test complete email/password registration.
+- [ ] Test email/password login.
+- [ ] Test Google OAuth authentication.
+- [ ] Retrieve a real authenticated JWT.
+- [ ] Verify the JWT successfully through Express.
+- [ ] Confirm actual JWT issuer and audience claims.
+- [ ] Test Customer dashboard API using a valid authenticated token.
+- [ ] Connect the frontend Customer dashboard to the backend API.
+- [ ] Complete role-based access control testing.
 
-```bash
-git clone https://github.com/jubail-dev/smart-waste-platform-client.git
-cd smart-waste-platform-client
+## Remaining Assignment Features
+
+### Public Website
+- [ ] Homepage.
+- [ ] Responsive navbar and footer.
+- [ ] About Us page.
+- [ ] Services page.
+- [ ] Dynamic waste categories page.
+
+### Customer Dashboard
+- [ ] Dashboard overview and statistics.
+- [ ] Request waste collection.
+- [ ] My collection requests.
+- [ ] Request details and status timeline.
+- [ ] Payment history.
+- [ ] Customer profile management.
+
+### Operator Dashboard
+- [ ] Operator dashboard overview.
+- [ ] Assigned collection requests.
+- [ ] Pickup scheduling.
+- [ ] Actual waste collection recording.
+- [ ] Collection proof image upload.
+- [ ] Waste sorting and recycling records.
+
+### Admin Dashboard
+- [ ] Admin dashboard overview.
+- [ ] Waste category management.
+- [ ] Operator management.
+- [ ] Collection area management.
+- [ ] Collection request management.
+- [ ] Operator assignment.
+- [ ] Payment and recycling reports.
+
+### Additional Features
+- [ ] Stripe payment integration.
+- [ ] Server-side payment verification.
+- [ ] Google Gemini AI recycling assistant.
+- [ ] Cloudinary image uploads.
+- [ ] In-app notifications.
+- [ ] Advanced MongoDB aggregation.
+- [ ] Search, filtering, sorting and pagination.
+- [ ] Form validation.
+- [ ] Loading states and error pages.
+- [ ] Responsive design testing.
+- [ ] Complete assignment testing.
+
+## Important Business Rules
+
+- Public users can register only as Customers.
+- Only Admin can create Operator accounts.
+- Users cannot change their own roles.
+- Customers can access only their own collection requests and payment records.
+- Operators can access only their assigned collection requests.
+- Backend authorization must protect private APIs.
+- Final collection fees must be calculated using actual collected weights and saved category prices.
+- Payment status must be verified by the backend.
+- Recyclable and non-recyclable weights must equal the actual collected weight.
+
+## Local Development Setup
+
+### Frontend
+
+```powershell
+cd D:\Fullstack-projects\smart-waste-platform\smart-waste-platform-client
+
 npm install
-```
 
-### 2. Configure environment variables
-
-Create a `.env.local` file in the client project root. Add your own values; never commit this file.
-
-```env
-BETTER_AUTH_SECRET=your_generated_secret
-BETTER_AUTH_URL=http://localhost:3000
-NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
-MONGODB_URI=your_mongodb_connection_string
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-```
-
-For local Google OAuth testing, configure the authorized redirect URI in Google Cloud Console as:
-
-```text
-http://localhost:3000/api/auth/callback/google
-```
-
-### 3. Start the client
-
-```bash
 npm run dev
 ```
 
-Open http://localhost:3000.
+Frontend URL:
 
-### 4. Backend setup
+http://localhost:3000
 
-The backend is maintained in the separate server repository. Configure its own `.env` file with at least:
+### Backend
 
-```env
-PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-CLIENT_SIDE_URL=http://localhost:3000
+```powershell
+cd D:\Fullstack-projects\smart-waste-platform\smart-waste-platform-server
+
+npm install
+
+npm run dev
 ```
 
-Install backend dependencies and run the server using the scripts in the server repository.
+Backend URL:
 
-## Planned application features
+http://localhost:5000
 
-The assignment requires three roles:
+### Environment Variables
 
-- **Customer:** browse active waste categories and collection areas, submit and track pickup requests, manage profile and payments.
-- **Operator:** view assigned requests, schedule collections, record actual collected weights, and submit collection details.
-- **Admin:** manage categories, operators, collection areas, requests, and platform reporting.
+Configure the required environment variables in local `.env` and `.env.local` files.
 
-Further planned capabilities include Stripe payment verification, recycling records, notifications, Cloudinary image uploads, a Gemini-powered assistant, dashboards, and reporting.
+Never commit database credentials, authentication secrets, OAuth credentials, or API keys to GitHub.
 
-## Important business rules
+## Project Documentation
 
-- Public registration must not allow a user to choose the Admin or Operator role.
-- Backend authorization and ownership checks must protect role-specific operations and customer records.
-- Inactive waste categories must not be offered for new pickup requests; historical request snapshots must remain intact.
-- Final collection charges must be calculated on the server using actual collected weight and the saved category price.
-- Payment success must be verified server-side; frontend success alone is not proof of payment.
-- Recyclable and non-recyclable weights must add up to the actual collected weight.
+| Document | Description |
+|---|---|
+| `docs/ASSIGNMENT_10_MASTER.md` | Complete assignment requirements |
+| `docs/REQUIREMENTS_CHECKLIST.md` | Requirement tracking |
+| `docs/PROJECT_ARCHITECTURE.md` | Project architecture |
+| `docs/DECISIONS_LOG.md` | Technical decisions |
+| `docs/PROJECT_PROGRESS.md` | Development progress |
+| `docs/NEXT_SESSION.md` | Next development steps |
 
-## Not yet verified / remaining work
+## Progress Tracking Policy
 
-- Complete email/password signup and login against the local MongoDB database.
-- Complete Google OAuth sign-in/sign-up end to end.
-- Retrieve a real authenticated JWT and verify it successfully in Express.
-- Confirm JWT issuer and audience claims against the actual issued token before enforcing those checks.
-- Complete role-based authorization and ownership enforcement.
-- Build the public home page, navigation, footer, category listing, and service pages.
-- Build Customer, Operator, and Admin dashboards and their workflows.
-- Implement and test Stripe payments and webhook/idempotency handling.
-- Implement Gemini assistant, Cloudinary uploads, notifications, recycling workflows, and reports.
-- Run the complete assignment acceptance and responsive UI tests.
+- **NOT_STARTED:** Development has not started.
+- **IN_PROGRESS:** Development is ongoing.
+- **DONE:** Implementation is complete.
+- **VERIFIED:** Implementation has been tested successfully.
 
-## Security notes
-
-- Keep `.env`, `.env.local`, API keys, OAuth secrets, database credentials, and signing secrets out of Git.
-- Use server-side role checks; never trust role values supplied by a public client.
-- Verify payment events on the backend and make webhook processing idempotent.
-- Validate request data and enforce resource ownership in backend routes.
+A feature must not be marked as VERIFIED until its expected functionality has been tested.
 
 ---
 
-This README records the implementation status at the time of this update. Features listed as planned or not yet verified should not be considered complete.
+**Project Status:** Active Development
+
+**Assignment:** Programming Hero Batch 14 — Assignment 10 (CAT_0014)
