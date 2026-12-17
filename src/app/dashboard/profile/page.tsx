@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { FormEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
 
 type CustomerProfile = {
@@ -64,7 +65,7 @@ export default function CustomerProfilePage() {
 
   useEffect(() => { void loadProfile(); }, [loadProfile]);
 
-  const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
       setSaving(true);
