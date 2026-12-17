@@ -47,6 +47,15 @@ export default function OperatorRequestDetailsPage() {
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [scheduleMessage, setScheduleMessage] = useState("");
   const [scheduleError, setScheduleError] = useState("");
+  const [actualWeights, setActualWeights] = useState<Record<string, string>>({});
+  const [collectionProofImage, setCollectionProofImage] = useState("");
+  const [collectionNotes, setCollectionNotes] = useState("");
+  const [savingCollection, setSavingCollection] = useState(false);
+  const [collectionMessage, setCollectionMessage] = useState("");
+  const [collectionError, setCollectionError] = useState("");
+  const [finalizingFee, setFinalizingFee] = useState(false);
+  const [feeMessage, setFeeMessage] = useState("");
+  const [feeError, setFeeError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -65,7 +74,17 @@ export default function OperatorRequestDetailsPage() {
         if (response.status === 401) { router.replace("/login"); return; }
         if (response.status === 403) { router.replace("/access-denied"); return; }
         if (!response.ok || !result.success) throw new Error(result.message || "Failed to load request details.");
-        if (active) setRequest(result.data);
+        if (active) {
+          setRequest(result.data);
+          setActualWeights(Object.fromEntries(
+            result.data.items.map((item: WasteItem) => [
+              item._id,
+              item.actualWeightKg == null ? "" : String(item.actualWeightKg),
+            ])
+          ));
+          setCollectionProofImage(result.data.collectionProofImage || "");
+          setCollectionNotes(result.data.collectionNotes || "");
+        }
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : "Something went wrong.");
       } finally {
@@ -76,7 +95,7 @@ export default function OperatorRequestDetailsPage() {
     return () => { active = false; };
   }, [params.id, router]);
 
-  const formatDate = (value?: string | null) => value ? new Date(value).toLocaleString() : "Not scheduled";
+  const formatDate = (value?: string | null) => value ? new Date(value).toLocaleDateString() : "Not scheduled";
   const getToday = () => {
     const today = new Date();
     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -114,6 +133,72 @@ export default function OperatorRequestDetailsPage() {
       setScheduleError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setSavingSchedule(false);
+    }
+  };
+
+
+  const saveCollection = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!request) return;
+    setSavingCollection(true);
+    setCollectionError("");
+    setCollectionMessage("");
+    try {
+      const tokenResponse = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
+      const tokenData = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokenData.token) throw new Error("Your login session could not be verified.");
+      const items = request.items.map((item) => ({
+        itemId: item._id,
+        actualWeightKg: actualWeights[item._id],
+      }));
+      const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(params.id)}/collection`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${tokenData.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ items, collectionProofImage, collectionNotes }),
+      });
+      const result = await response.json();
+      if (response.status === 401) { router.replace("/login"); return; }
+      if (response.status === 403) { router.replace("/access-denied"); return; }
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not save collection details.");
+      setRequest((current) => current ? {
+        ...current,
+        status: result.data.status,
+        collectionDate: result.data.collectionDate,
+        collectionProofImage: result.data.collectionProofImage,
+        collectionNotes: result.data.collectionNotes,
+        items: result.data.items,
+      } : current);
+      setCollectionMessage(result.message || "Collection details saved successfully.");
+    } catch (err) {
+      setCollectionError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setSavingCollection(false);
+    }
+  };
+
+  const finalizeFee = async () => {
+    if (!request) return;
+    setFinalizingFee(true);
+    setFeeError("");
+    setFeeMessage("");
+    try {
+      const tokenResponse = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
+      const tokenData = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokenData.token) throw new Error("Your login session could not be verified.");
+      const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(params.id)}/finalize-fee`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${tokenData.token}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) { router.replace("/login"); return; }
+      if (response.status === 403) { router.replace("/access-denied"); return; }
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not calculate final fee.");
+      setRequest((current) => current ? { ...current, finalFee: result.data.finalFee, status: result.data.status } : current);
+      setFeeMessage(result.message || "Final fee calculated successfully.");
+    } catch (err) {
+      setFeeError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setFinalizingFee(false);
     }
   };
 
@@ -184,6 +269,71 @@ export default function OperatorRequestDetailsPage() {
                 </div>)}
               </div>
             </section>
+
+
+            {request.status === "SCHEDULED" ? (
+              <section className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-950">Record waste collection</h3>
+                <p className="mt-1 text-sm text-slate-600">Enter the actual collected weight for every category. The saved category prices cannot be changed here.</p>
+                <form onSubmit={saveCollection} className="mt-5 space-y-5">
+                  <div className="space-y-4">
+                    {request.items.map((item) => (
+                      <label key={item._id} className="block rounded-xl border border-slate-200 p-4 text-sm font-semibold text-slate-800">
+                        <span className="flex flex-wrap justify-between gap-2">
+                          <span>{item.categoryName}</span>
+                          <span className="font-normal text-slate-500">Estimated: {item.estimatedWeightKg} kg · ৳{item.pricePerKg}/kg</span>
+                        </span>
+                        <span className="mt-3 block font-normal text-slate-600">Actual collected weight (kg)</span>
+                        <input
+                          type="number"
+                          required
+                          min="0"
+                          max="100000"
+                          step="0.01"
+                          value={actualWeights[item._id] ?? ""}
+                          onChange={(event) => setActualWeights((current) => ({ ...current, [item._id]: event.target.value }))}
+                          className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                          placeholder="Enter actual weight"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    Collection proof image URL (optional)
+                    <input type="url" value={collectionProofImage} onChange={(event) => setCollectionProofImage(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" placeholder="https://example.com/collection-proof.jpg" />
+                  </label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    Collection notes (optional)
+                    <textarea maxLength={1000} rows={3} value={collectionNotes} onChange={(event) => setCollectionNotes(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" placeholder="Add collection notes..." />
+                  </label>
+                  {collectionError ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{collectionError}</p> : null}
+                  {collectionMessage ? <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{collectionMessage}</p> : null}
+                  <button type="submit" disabled={savingCollection} className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                    {savingCollection ? "Saving collection..." : "Save collection details"}
+                  </button>
+                </form>
+              </section>
+            ) : null}
+
+            {request.status === "COLLECTED" ? (
+              <section className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-950">Calculate final collection fee</h3>
+                <p className="mt-1 text-sm text-slate-600">The backend will calculate the fee using each actual weight and its saved price per kg.</p>
+                <div className="mt-4 space-y-2 text-sm">
+                  {request.items.map((item) => (
+                    <div key={item._id} className="flex justify-between gap-3">
+                      <span>{item.categoryName}: {item.actualWeightKg} kg × ৳{item.pricePerKg}</span>
+                      <strong>৳{((item.actualWeightKg || 0) * item.pricePerKg).toFixed(2)}</strong>
+                    </div>
+                  ))}
+                </div>
+                {feeError ? <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{feeError}</p> : null}
+                {feeMessage ? <p role="status" className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{feeMessage}</p> : null}
+                <button type="button" onClick={finalizeFee} disabled={finalizingFee} className="mt-5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                  {finalizingFee ? "Calculating..." : "Calculate final fee"}
+                </button>
+              </section>
+            ) : null}
 
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h3 className="text-lg font-bold text-slate-950">Fee and collection</h3>
