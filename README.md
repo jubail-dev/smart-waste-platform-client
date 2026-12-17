@@ -332,6 +332,24 @@ http://localhost:5000
 
 Configure the required environment variables in local `.env` and `.env.local` files.
 
+Frontend public API base URL:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+```
+
+For production, set `NEXT_PUBLIC_API_URL` to the deployed Express API origin (without a trailing slash) in the frontend hosting environment. The public website uses `/api/public/waste-categories` to load active categories without requiring a login.
+
+Optional public contact and social links used by the website footer:
+
+```env
+NEXT_PUBLIC_CONTACT_EMAIL=
+NEXT_PUBLIC_CONTACT_PHONE=
+NEXT_PUBLIC_FACEBOOK_URL=
+NEXT_PUBLIC_INSTAGRAM_URL=
+NEXT_PUBLIC_LINKEDIN_URL=
+```
+
 Never commit database credentials, authentication secrets, OAuth credentials, or API keys to GitHub.
 
 ---
