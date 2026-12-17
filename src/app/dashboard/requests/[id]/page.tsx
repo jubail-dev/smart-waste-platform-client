@@ -29,6 +29,7 @@ type CollectionRequest = {
   paymentStatus: string;
   estimatedFee: number;
   finalFee: number | null;
+  recycling?: { categoryName: string; actualWeightKg: number; recyclableWeightKg: number; nonRecyclableWeightKg: number; recyclingCenter?: string; notes?: string; processingStatus: "PENDING" | "PROCESSED" }[];
 };
 
 export default function CustomerRequestDetailsPage() {
@@ -123,6 +124,29 @@ export default function CustomerRequestDetailsPage() {
           <div><p className="text-sm text-gray-500">Payment Status</p><p className="mt-1 font-semibold text-gray-800">{request.paymentStatus}</p></div>
           <div><p className="text-sm text-gray-500">Collection Notes</p><p className="mt-1 text-gray-700">{request.collectionNotes || "No collection notes yet."}</p></div>
         </div>
+
+        {request.recycling?.length ? (
+          <section className="mt-7">
+            <h2 className="text-lg font-bold text-gray-900">Recycling Information</h2>
+            <div className="mt-4 space-y-3">
+              {request.recycling.map((record, index) => (
+                <div key={index} className="rounded-xl border border-gray-200 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-semibold text-gray-900">{record.categoryName}</h3>
+                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${record.processingStatus === "PROCESSED" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{record.processingStatus}</span>
+                  </div>
+                  <div className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+                    <p className="text-gray-600">Collected: <strong className="text-gray-900">{record.actualWeightKg} kg</strong></p>
+                    <p className="text-gray-600">Recyclable: <strong className="text-emerald-700">{record.recyclableWeightKg} kg</strong></p>
+                    <p className="text-gray-600">Non-recyclable: <strong className="text-gray-900">{record.nonRecyclableWeightKg} kg</strong></p>
+                  </div>
+                  {record.recyclingCenter ? <p className="mt-3 text-sm text-gray-600">Recycling center: <strong className="text-gray-900">{record.recyclingCenter}</strong></p> : null}
+                  {record.notes ? <p className="mt-2 text-sm text-gray-600">Notes: {record.notes}</p> : null}
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {request.status === "AWAITING_PAYMENT" && request.paymentStatus !== "PAID" && (
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
