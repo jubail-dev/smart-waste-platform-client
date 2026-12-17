@@ -183,6 +183,12 @@ Progress status definitions:
 | GET | `/` | Backend health check |
 | GET | `/api/protected` | Protected JWT verification test |
 
+### Public APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/public/waste-categories` | Retrieve active waste categories for public pages |
+
 ### Customer APIs
 
 | Method | Endpoint | Purpose |
@@ -232,11 +238,15 @@ Authorization: Bearer <token>
 # Remaining Assignment Features
 
 ## Public Website
-- [ ] Homepage.
-- [ ] Responsive navbar and footer.
-- [ ] About Us page.
-- [ ] Services page.
-- [ ] Dynamic waste categories page.
+- [x] Eco green homepage with hero, active category preview, benefits, collection steps, recycling awareness and CTA.
+- [x] Responsive authentication-aware navbar and public footer.
+- [x] About Us page.
+- [x] Services page with database-driven active categories.
+- [x] Dynamic waste categories page.
+- [x] Public active-category API endpoint (no login token required).
+- [ ] Add accepted waste examples to category data and Admin category management.
+- [ ] Configure production API URL and official contact/social links.
+- [ ] Verify public pages and category loading with a live backend.
 
 ## Customer Dashboard
 - [ ] Request waste collection interface.
