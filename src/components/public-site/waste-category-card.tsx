@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RequestPickupLink from "@/components/public-site/request-pickup-link";
 import type { PublicWasteCategory } from "@/lib/public-api";
 
 export default function WasteCategoryCard({
@@ -35,9 +36,9 @@ export default function WasteCategoryCard({
           <Link href="/waste-categories" className="text-sm font-bold text-emerald-700 transition hover:text-emerald-900">
             Learn more <span aria-hidden="true">↗</span>
           </Link>
-          <Link href="/login" className="rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800">
+          <RequestPickupLink className="rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
             Request pickup
-          </Link>
+          </RequestPickupLink>
         </div>
       </div>
     </article>
