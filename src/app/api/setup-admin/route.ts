@@ -6,13 +6,11 @@ import { db } from "@/lib/db";
 
 export const runtime = "nodejs";
 
-const getSecretMatches = (providedSecret, expectedSecret) => {
-  if (
-    typeof providedSecret !== "string" ||
-    typeof expectedSecret !== "string" ||
-    !providedSecret ||
-    !expectedSecret
-  ) {
+const getSecretMatches = (
+  providedSecret: string | null,
+  expectedSecret: string | undefined
+): boolean => {
+  if (!providedSecret || !expectedSecret) {
     return false;
   }
 
@@ -25,7 +23,7 @@ const getSecretMatches = (providedSecret, expectedSecret) => {
   );
 };
 
-export async function POST(request) {
+export async function POST(request: Request) {
   let setupLockAcquired = false;
 
   try {
@@ -76,7 +74,12 @@ export async function POST(request) {
       });
       setupLockAcquired = true;
     } catch (error) {
-      if (error.code === 11000) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === 11000
+      ) {
         return NextResponse.json(
           {
             success: false,
