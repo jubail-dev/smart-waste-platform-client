@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       typeof name !== "string" ||
       !name.trim() ||
       typeof email !== "string" ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim()) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
       typeof phone !== "string" ||
       !phone.trim() ||
       typeof password !== "string" ||
