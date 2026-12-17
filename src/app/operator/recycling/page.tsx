@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type RecyclingCenterOption = {\n  _id: string;\n  centerName: string;\n  cityOrDistrict: string;\n  address: string;\n};\n\ntype WasteItem = {
+type RecyclingCenterOption = {
+  _id: string;
+  centerName: string;
+  cityOrDistrict: string;
+  address: string;
+};
+
+type WasteItem = {
   _id: string;
   category: string;
   categoryName: string;
@@ -39,7 +46,8 @@ type FormItem = {
 };
 
 export default function OperatorRecyclingPage() {
-  const [requests, setRequests] = useState<RecyclingRequest[]>([]);\n  const [centers, setCenters] = useState<RecyclingCenterOption[]>([]);
+  const [requests, setRequests] = useState<RecyclingRequest[]>([]);
+  const [centers, setCenters] = useState<RecyclingCenterOption[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [formItems, setFormItems] = useState<FormItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,6 +85,21 @@ export default function OperatorRecyclingPage() {
 
   useEffect(() => {
     loadRequests();
+    const loadCenters = async () => {
+      try {
+        const token = await getToken();
+        const response = await fetch("http://localhost:5000/api/operator/recycling-centers", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || "Unable to load recycling centers.");
+        setCenters(result.data || []);
+      } catch (centerError) {
+        setError(centerError instanceof Error ? centerError.message : "Unable to load recycling centers.");
+      }
+    };
+    void loadCenters();
   }, []);
 
   const selectedRequest = requests.find((request) => request._id === selectedId) || null;
