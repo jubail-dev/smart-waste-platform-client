@@ -104,7 +104,7 @@ export default function AdminRecyclingRecordsPage() {
           <Link href="/admin/requests" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">View Collection Requests</Link>
         </header>
 
-        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Total Records</p><p className="mt-2 text-3xl font-bold text-slate-950">{summary.totalRecords}</p></div>
           <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Pending</p><p className="mt-2 text-3xl font-bold text-amber-700">{summary.pendingRecords}</p></div>
           <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Processed</p><p className="mt-2 text-3xl font-bold text-emerald-700">{summary.processedRecords}</p></div>
