@@ -1,4 +1,4 @@
-
+ 
 "use client";
 
 import Link from "next/link";
@@ -28,6 +28,11 @@ const navigationItems = [
     icon: "৳",
   },
   {
+    label: "AI Waste Assistant",
+    href: "/dashboard/assistant",
+    icon: "✦",
+  },
+  {
     label: "My Profile",
     href: "/dashboard/profile",
     icon: "♙",
@@ -43,9 +48,7 @@ export default function CustomerSidebar() {
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
-
       await signOut();
-
       router.push("/login");
       router.refresh();
     } catch (error) {
@@ -60,14 +63,9 @@ export default function CustomerSidebar() {
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl text-white">
           ♻
         </div>
-
         <div>
-          <h2 className="text-lg font-bold text-gray-900">
-            Smart Waste
-          </h2>
-          <p className="text-xs text-gray-500">
-            Customer Portal
-          </p>
+          <h2 className="text-lg font-bold text-gray-900">Smart Waste</h2>
+          <p className="text-xs text-gray-500">Customer Portal</p>
         </div>
       </div>
 
@@ -75,7 +73,6 @@ export default function CustomerSidebar() {
         <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
           Customer Menu
         </p>
-
         <nav className="space-y-2">
           {navigationItems.map((item) => {
             const isActive =
@@ -95,10 +92,7 @@ export default function CustomerSidebar() {
                     : "text-gray-600 hover:bg-emerald-50 hover:text-emerald-700"
                 }`}
               >
-                <span className="w-6 text-center text-lg">
-                  {item.icon}
-                </span>
-
+                <span className="w-6 text-center text-lg">{item.icon}</span>
                 {item.label}
               </Link>
             );
@@ -155,7 +149,6 @@ export default function CustomerSidebar() {
             ×
           </button>
         </div>
-
         {sidebarContent}
       </aside>
     </>
