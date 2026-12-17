@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
@@ -9,6 +10,12 @@ const instagramUrl = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
 const linkedinUrl = process.env.NEXT_PUBLIC_LINKEDIN_URL;
 
 export default function PublicFooter() {
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer className="bg-[#10251d] text-white">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
@@ -62,7 +69,7 @@ export default function PublicFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-emerald-50/50 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} EcoCycle. All rights reserved.</p>
+          <p>© {currentYear ?? "EcoCycle"} {currentYear ? "EcoCycle. All rights reserved." : "All rights reserved."}</p>
           <p>Built for cleaner communities and a greener tomorrow.</p>
         </div>
       </div>
