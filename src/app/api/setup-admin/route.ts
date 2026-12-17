@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-
 const getSecretMatches = (
   providedSecret: string | null,
   expectedSecret: string | undefined
@@ -23,18 +22,13 @@ const getSecretMatches = (
 };
 
 export async function POST(request: Request) {
-  let setupLockAcquired = false;
-
   try {
     const expectedSecret = process.env.INITIAL_ADMIN_SETUP_SECRET;
     const providedSecret = request.headers.get("x-admin-setup-secret");
 
     if (!getSecretMatches(providedSecret, expectedSecret)) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid setup credentials.",
-        },
+        { success: false, message: "Invalid setup credentials." },
         { status: 401 }
       );
     }
@@ -63,42 +57,22 @@ export async function POST(request: Request) {
       );
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
     const setupLocks = db.collection("system_settings");
-
-    try {
-      await setupLocks.insertOne({
-        _id: "initial-admin-setup",
-        status: "IN_PROGRESS",
-        createdAt: new Date(),
-      });
-      setupLockAcquired = true;
-    } catch (error) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        error.code === 11000
-      ) {
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "Initial Admin setup has already been completed or is currently in progress.",
-          },
-          { status: 409 }
-        );
-      }
-
-      throw error;
-    }
-
     const users = db.collection("user");
+    const lockId = "initial-admin-setup";
+
     const existingAdmin = await users.findOne({ role: "ADMIN" });
 
     if (existingAdmin) {
       await setupLocks.updateOne(
-        { _id: "initial-admin-setup" },
-        { $set: { status: "COMPLETED", completedAt: new Date() } }
+        { _id: lockId },
+        {
+          $set: {
+            status: "COMPLETED",
+            completedAt: new Date(),
+          },
+        }
       );
 
       return NextResponse.json(
@@ -110,38 +84,111 @@ export async function POST(request: Request) {
       );
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    let lockAcquired = false;
 
-    const result = await auth.api.signUpEmail({
-      body: {
-        name: name.trim(),
-        email: normalizedEmail,
-        password,
-        phone: phone.trim(),
-      },
-    });
+    try {
+      await setupLocks.insertOne({
+        _id: lockId,
+        status: "IN_PROGRESS",
+        targetEmail: normalizedEmail,
+        createdAt: new Date(),
+      });
+      lockAcquired = true;
+    } catch (error) {
+      if (
+        typeof error !== "object" ||
+        error === null ||
+        !("code" in error) ||
+        error.code !== 11000
+      ) {
+        throw error;
+      }
 
-    const createdUserId = result?.user?.id;
+      const existingLock = await setupLocks.findOne({ _id: lockId });
 
-    if (!createdUserId) {
-      throw new Error("Better Auth did not return the newly created user ID.");
+      if (!existingLock || existingLock.status !== "IN_PROGRESS") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Initial Admin setup has already been completed.",
+          },
+          { status: 409 }
+        );
+      }
+
+      // Recover only when the account from the interrupted attempt already exists.
+      // Never call signUpEmail again during recovery.
+      const interruptedUser = await users.findOne({ email: normalizedEmail });
+
+      if (!interruptedUser) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Setup is in progress. The target account was not found, so manual verification is required before retrying.",
+          },
+          { status: 409 }
+        );
+      }
+
+      lockAcquired = true;
+    }
+
+    let targetUser = await users.findOne({ email: normalizedEmail });
+
+    if (!targetUser) {
+      if (!lockAcquired) {
+        throw new Error("The initial Admin setup lock was not acquired.");
+      }
+
+      await auth.api.signUpEmail({
+        body: {
+          name: name.trim(),
+          email: normalizedEmail,
+          password,
+          phone: phone.trim(),
+        },
+      });
+
+      targetUser = await users.findOne({ email: normalizedEmail });
+    }
+
+    if (!targetUser) {
+      throw new Error("The Admin account could not be found after signup.");
     }
 
     const roleUpdate = await users.updateOne(
-      { _id: createdUserId, email: normalizedEmail, role: { $ne: "ADMIN" } },
+      { email: normalizedEmail, role: { $ne: "ADMIN" } },
       { $set: { role: "ADMIN", updatedAt: new Date() } }
     );
 
-    if (roleUpdate.modifiedCount !== 1) {
-      throw new Error("The new account could not be assigned the Admin role.");
+    if (roleUpdate.matchedCount !== 1) {
+      const verifiedAdmin = await users.findOne({
+        email: normalizedEmail,
+        role: "ADMIN",
+      });
+
+      if (!verifiedAdmin) {
+        throw new Error("The target account could not be assigned the Admin role.");
+      }
+    }
+
+    const completedUser = await users.findOne({
+      email: normalizedEmail,
+      role: "ADMIN",
+    });
+
+    if (!completedUser) {
+      throw new Error("Admin role verification failed.");
     }
 
     await setupLocks.updateOne(
-      { _id: "initial-admin-setup" },
+      { _id: lockId },
       {
         $set: {
           status: "COMPLETED",
-          adminUserId: createdUserId,
+          targetEmail: normalizedEmail,
+          adminUserId: completedUser._id,
           completedAt: new Date(),
         },
       }
@@ -151,30 +198,18 @@ export async function POST(request: Request) {
       {
         success: true,
         message:
-          "Initial Admin account created successfully. You can now sign in using the Admin credentials.",
+          "Initial Admin setup completed successfully. You can now sign in using the Admin credentials.",
       },
-      { status: 201 }
+      { status: 200 }
     );
   } catch (error) {
     console.error("Initial Admin setup failed:", error);
-
-    // Keep the lock after setup starts. This prevents a second setup attempt
-    // if account creation succeeded but a later database operation failed.
-    if (!setupLockAcquired) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Initial Admin setup could not be completed.",
-        },
-        { status: 500 }
-      );
-    }
 
     return NextResponse.json(
       {
         success: false,
         message:
-          "Initial Admin setup failed after it started. Do not retry blindly; check the user and setup records first.",
+          "Initial Admin setup could not be completed. Check the user and setup records before retrying.",
       },
       { status: 500 }
     );
