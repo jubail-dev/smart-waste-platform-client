@@ -40,7 +40,7 @@ export default function AdminSidebar() {
         type="button"
         onClick={() => setIsMobileOpen(true)}
         aria-label="Open admin menu"
-        className="fixed left-4 top-4 z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-100 bg-white text-xl text-slate-800 shadow-md lg:hidden"
+        className="fixed left-4 top-[92px] z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-100 bg-white text-xl text-slate-800 shadow-md lg:hidden"
       >
         ☰
       </button>
@@ -50,12 +50,12 @@ export default function AdminSidebar() {
           type="button"
           aria-label="Close admin menu"
           onClick={() => setIsMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[76px] z-40 bg-slate-950/40 lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-emerald-100 bg-white transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed bottom-0 left-0 top-[76px] z-50 flex w-72 flex-col border-r border-emerald-100 bg-white transition-transform duration-300 lg:translate-x-0 ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
