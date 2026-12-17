@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 type ChatMessage = {
   id: string;
@@ -13,7 +14,7 @@ const API_URL = "http://localhost:5000/api/ai/chat";
 const suggestions = [
   "Which waste category does a plastic bottle belong to?",
   "How can I recycle paper at home?",
-  "How do I request a waste pickup?",
+  "আমি নতুন Pickup Request করতে চাই। আমাকে ধাপে ধাপে সাহায্য করো।",
   "Give me simple tips to reduce household waste.",
 ];
 
@@ -140,6 +141,13 @@ export default function WasteAssistantPage() {
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             AI Recycling Guide
           </span>
+          <Link
+            href="/dashboard/request-pickup"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+          >
+            <span aria-hidden="true">＋</span>
+            Request Pickup
+          </Link>
         </div>
       </header>
 
