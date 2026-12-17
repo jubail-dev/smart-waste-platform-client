@@ -53,6 +53,7 @@ export default function OperatorRequestsPage() {
   const [pagination, setPagination] = useState(initialPagination);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadVersion, setReloadVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -120,7 +121,7 @@ export default function OperatorRequestsPage() {
     return () => {
       active = false;
     };
-  }, [router, status, search, sortBy, sortOrder, page, limit]);
+  }, [router, status, search, sortBy, sortOrder, page, limit, reloadVersion]);
 
   const updateSearch = (value: string) => {
     setSearch(value);
@@ -264,7 +265,7 @@ export default function OperatorRequestsPage() {
             <p className="mt-1 text-sm">{error}</p>
             <button
               type="button"
-              onClick={() => setPage((current) => current)}
+              onClick={() => setReloadVersion((current) => current + 1)}
               className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white"
             >
               Try again
