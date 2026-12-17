@@ -8,6 +8,7 @@ import { signOut } from "@/lib/auth-client";
 const navigationItems = [
   { label: "Dashboard", href: "/operator/dashboard", icon: "▦" },
   { label: "Assigned Requests", href: "/operator/requests", icon: "▤" },
+  { label: "Waste Recycling", href: "/operator/recycling", icon: "♻" },
 ];
 
 export default function OperatorSidebar() {
