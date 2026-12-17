@@ -6,19 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
-const getDashboardPath = (role: string) => {
-  switch (role.toUpperCase()) {
-    case "ADMIN":
-      return "/admin/dashboard";
-    case "OPERATOR":
-      return "/operator/dashboard";
-    case "CUSTOMER":
-      return "/dashboard";
-    default:
-      return null;
-  }
-};
-
 export default function LoginPage() {
   const router = useRouter();
 
@@ -53,14 +40,7 @@ export default function LoginPage() {
         return;
       }
 
-      const dashboardPath = getDashboardPath(role);
-
-      if (!dashboardPath) {
-        setError("Your account does not have a valid role.");
-        return;
-      }
-
-      router.replace(dashboardPath);
+      router.replace("/");
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
