@@ -1,6 +1,6 @@
-
 import type { ReactNode } from "react";
 import CustomerSidebar from "@/components/dashboard/customer-sidebar";
+import EcoMateFloatingButton from "@/components/dashboard/ecomate-floating-button";
 
 export default function CustomerDashboardLayout({
   children,
@@ -16,6 +16,8 @@ export default function CustomerDashboardLayout({
           {children}
         </div>
       </main>
+
+      <EcoMateFloatingButton />
     </div>
   );
 }
