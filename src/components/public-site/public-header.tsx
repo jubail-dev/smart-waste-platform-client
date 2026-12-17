@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -44,6 +44,7 @@ export default function PublicHeader() {
   const { data: session, isPending } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
   const user = session?.user;
   const dashboardPath = getDashboardPath(user?.role);
 
@@ -51,6 +52,33 @@ export default function PublicHeader() {
     setMenuOpen(false);
     setProfileOpen(false);
   };
+
+  useEffect(() => {
+    if (!profileOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileOpen]);
 
   const handleLogout = async () => {
     await authClient.signOut();
@@ -117,12 +145,13 @@ export default function PublicHeader() {
                 <span className="text-emerald-200 transition-transform group-hover:translate-x-0.5">↗</span>
               </Link>
 
-              <div className="relative">
+              <div className="relative" ref={profileMenuRef}>
                 <button
                   type="button"
                   onClick={() => setProfileOpen((open) => !open)}
                   className="flex max-w-56 items-center gap-2.5 rounded-full border border-emerald-900/10 bg-white/85 py-1.5 pl-1.5 pr-3.5 text-left shadow-sm shadow-emerald-950/5 transition duration-200 hover:border-emerald-300 hover:bg-white hover:shadow-md"
                   aria-expanded={profileOpen}
+                  aria-haspopup="menu"
                   aria-label="Open profile menu"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 to-emerald-200 text-sm font-extrabold text-emerald-900 shadow-sm ring-1 ring-emerald-700/10">
@@ -146,7 +175,7 @@ export default function PublicHeader() {
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 top-[58px] w-64 rounded-2xl border border-emerald-900/10 bg-white/98 p-2.5 shadow-2xl shadow-slate-900/15 backdrop-blur-xl">
+                  <div className="absolute right-0 top-[58px] w-64 rounded-2xl border border-emerald-900/10 bg-white/98 p-2.5 shadow-2xl shadow-slate-900/15 backdrop-blur-xl" role="menu">
                     <div className="rounded-xl bg-gradient-to-r from-emerald-50 to-[#f5faf5] px-3 py-3">
                       <p className="truncate text-sm font-extrabold text-slate-900">{user.name || "Account"}</p>
                       <p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p>
@@ -158,6 +187,7 @@ export default function PublicHeader() {
                       href={user.role?.toUpperCase() === "CUSTOMER" ? "/dashboard/profile" : dashboardPath}
                       onClick={closeMenus}
                       className="mt-2 block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                      role="menuitem"
                     >
                       My profile
                     </Link>
@@ -165,6 +195,7 @@ export default function PublicHeader() {
                       type="button"
                       onClick={handleLogout}
                       className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
+                      role="menuitem"
                     >
                       Log out
                     </button>
