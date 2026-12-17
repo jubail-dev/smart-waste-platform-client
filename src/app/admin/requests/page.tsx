@@ -67,7 +67,7 @@ export default function AdminRequestsPage() {
     return result.token as string;
   }, []);
 
-  const loadData = useCallback(async (page = pagination.page) => {
+  const loadData = useCallback(async (page: number) => {
     try {
       setLoading(true);
       setError("");
@@ -88,10 +88,9 @@ export default function AdminRequestsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getToken, pagination.page, search, status, paymentStatus]);
+  }, [getToken, search, status, paymentStatus]);
 
-  useEffect(() => { void loadData(1); }, [search, status, paymentStatus, getToken]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (pagination.page > 1) void loadData(pagination.page); }, [pagination.page, loadData]);
+  useEffect(() => { void loadData(pagination.page); }, [loadData, pagination.page]);
 
   const canAssign = (request: CollectionRequest) =>
     !["COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "CANCELLED", "REJECTED"].includes(request.status);
@@ -157,9 +156,9 @@ export default function AdminRequestsPage() {
 
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="grid gap-3 border-b border-slate-100 p-5 md:grid-cols-3">
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search request number, address, area..." className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" />
-            <select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="ALL">All request statuses</option>{statuses.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}</select>
-            <select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="ALL">All payment statuses</option>{paymentStatuses.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} placeholder="Search request number, address, area..." className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" />
+            <select value={status} onChange={(event) => { setStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="ALL">All request statuses</option>{statuses.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}</select>
+            <select value={paymentStatus} onChange={(event) => { setPaymentStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="ALL">All payment statuses</option>{paymentStatuses.map((item) => <option key={item} value={item}>{item}</option>)}</select>
           </div>
 
           {loading ? <div className="p-14 text-center text-sm text-slate-500">Loading collection requests...</div>
@@ -181,7 +180,7 @@ export default function AdminRequestsPage() {
           </div>}
           <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
             <p className="text-xs text-slate-500">Page {pagination.page} of {Math.max(1, pagination.totalPages)} · {pagination.total} total</p>
-            <div className="flex gap-2"><button disabled={pagination.page <= 1 || loading} onClick={() => { const next = pagination.page - 1; setPagination((current) => ({ ...current, page: next })); void loadData(next); }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Previous</button><button disabled={pagination.page >= pagination.totalPages || loading} onClick={() => { const next = pagination.page + 1; setPagination((current) => ({ ...current, page: next })); void loadData(next); }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Next</button></div>
+            <div className="flex gap-2"><button disabled={pagination.page <= 1 || loading} onClick={() => setPagination((current) => ({ ...current, page: current.page - 1 }))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Previous</button><button disabled={pagination.page >= pagination.totalPages || loading} onClick={() => setPagination((current) => ({ ...current, page: current.page + 1 }))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Next</button></div>
           </footer>
         </section>
 
