@@ -9,6 +9,7 @@ const navigationItems = [
   { label: "Overview", href: "/admin/dashboard", icon: "▦" },
   { label: "Waste Categories", href: "/admin/categories", icon: "♻" },
   { label: "Collection Areas", href: "/admin/areas", icon: "⌖" },
+  { label: "Recycling Centers", href: "/admin/recycling-centers", icon: "♻" },
   { label: "Operators", href: "/admin/operators", icon: "♙" },
   { label: "Collection Requests", href: "/admin/requests", icon: "▤" },
   { label: "Recycling Records", href: "/admin/recycling", icon: "↻" },
