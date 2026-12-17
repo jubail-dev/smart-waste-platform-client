@@ -108,6 +108,7 @@ export default function AdminRecyclingRecordsPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Total Records</p><p className="mt-2 text-3xl font-bold text-slate-950">{summary.totalRecords}</p></div>
           <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Pending</p><p className="mt-2 text-3xl font-bold text-amber-700">{summary.pendingRecords}</p></div>
           <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Processed</p><p className="mt-2 text-3xl font-bold text-emerald-700">{summary.processedRecords}</p></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Actual Waste Collected</p><p className="mt-2 text-2xl font-bold text-slate-950">{weight(summary.actualWeightKg)}</p></div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Recyclable Waste</p><p className="mt-2 text-2xl font-bold text-emerald-700">{weight(summary.recyclableWeightKg)}</p></div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Non-recyclable Waste</p><p className="mt-2 text-2xl font-bold text-slate-800">{weight(summary.nonRecyclableWeightKg)}</p></div>
         </section>
