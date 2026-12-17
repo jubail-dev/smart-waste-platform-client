@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
@@ -32,7 +31,7 @@ export const auth = betterAuth({
       },
       phone: {
         type: "string",
-        required: false,
+        required: true,
         input: true,
       },
     },

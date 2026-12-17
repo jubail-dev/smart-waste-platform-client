@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -10,6 +11,7 @@ export default function SignupPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,8 +23,9 @@ export default function SignupPage() {
 
     try {
       const result = await authClient.signUp.email({
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
         password,
       });
 
@@ -43,10 +46,14 @@ export default function SignupPage() {
   const handleGoogleSignup = async () => {
     setError("");
 
-    await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "/dashboard",
-    });
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/auth/callback",
+      });
+    } catch {
+      setError("Google signup failed. Please try again.");
+    }
   };
 
   return (
@@ -60,10 +67,7 @@ export default function SignupPage() {
 
         <form onSubmit={handleSignup} className="mt-8 space-y-5">
           <div>
-            <label
-              htmlFor="name"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
+            <label htmlFor="name" className="mb-2 block text-sm font-medium text-gray-700">
               Full Name
             </label>
             <input
@@ -79,10 +83,7 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="email"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
+            <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
               Email Address
             </label>
             <input
@@ -98,10 +99,25 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
+            <label htmlFor="phone" className="mb-2 block text-sm font-medium text-gray-700">
+              Phone Number
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              required
+              autoComplete="tel"
+              minLength={7}
+              maxLength={20}
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+              placeholder="Enter your phone number"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700">
               Password
             </label>
             <input
@@ -153,10 +169,7 @@ export default function SignupPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-green-700 hover:underline"
-          >
+          <Link href="/login" className="font-semibold text-green-700 hover:underline">
             Login
           </Link>
         </p>
