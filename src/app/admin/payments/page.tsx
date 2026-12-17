@@ -126,7 +126,7 @@ export default function AdminPaymentsPage() {
                   <td className="px-5 py-4 capitalize text-slate-600">{payment.paymentMethod || "—"}</td>
                   <td className="px-5 py-4 whitespace-nowrap text-xs text-slate-600">{formatDate(payment.paidAt || payment.createdAt)}</td>
                   <td className="px-5 py-4"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[payment.status]}`}>{payment.status}</span></td>
-                  <td className="px-5 py-4 text-right">{payment.requestId ? <Link href={`/dashboard/requests/${payment.requestId}`} className="font-semibold text-emerald-700 hover:underline">View</Link> : <span className="text-slate-400">—</span>}</td>
+                  <td className="px-5 py-4 text-right">{payment.requestId ? <Link href="/admin/requests" className="font-semibold text-emerald-700 hover:underline">View</Link> : <span className="text-slate-400">—</span>}</td>
                 </tr>)}
               </tbody>
             </table>
