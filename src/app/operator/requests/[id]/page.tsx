@@ -42,6 +42,11 @@ export default function OperatorRequestDetailsPage() {
   const [request, setRequest] = useState<RequestDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [scheduleTime, setScheduleTime] = useState("");
+  const [savingSchedule, setSavingSchedule] = useState(false);
+  const [scheduleMessage, setScheduleMessage] = useState("");
+  const [scheduleError, setScheduleError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -72,6 +77,46 @@ export default function OperatorRequestDetailsPage() {
   }, [params.id, router]);
 
   const formatDate = (value?: string | null) => value ? new Date(value).toLocaleString() : "Not scheduled";
+  const getToday = () => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  };
+
+  const saveSchedule = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const selectedDate = scheduleDate || (request?.scheduledPickupDate ? request.scheduledPickupDate.slice(0, 10) : "");
+    const selectedTime = scheduleTime || request?.scheduledTimeSlot || "";
+    if (!selectedDate || !selectedTime) {
+      setScheduleError("Please select a pickup date and time slot.");
+      return;
+    }
+    setSavingSchedule(true);
+    setScheduleError("");
+    setScheduleMessage("");
+    try {
+      const tokenResponse = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
+      const tokenData = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokenData.token) throw new Error("Your login session could not be verified.");
+      const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(params.id)}/schedule`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${tokenData.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ scheduledPickupDate: selectedDate, scheduledTimeSlot: selectedTime }),
+      });
+      const result = await response.json();
+      if (response.status === 401) { router.replace("/login"); return; }
+      if (response.status === 403) { router.replace("/access-denied"); return; }
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not save pickup schedule.");
+      setRequest((current) => current ? { ...current, scheduledPickupDate: result.data.scheduledPickupDate, scheduledTimeSlot: result.data.scheduledTimeSlot, status: result.data.status } : current);
+      setScheduleDate("");
+      setScheduleTime("");
+      setScheduleMessage(result.message || "Pickup schedule saved successfully.");
+    } catch (err) {
+      setScheduleError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setSavingSchedule(false);
+    }
+  };
+
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -98,6 +143,36 @@ export default function OperatorRequestDetailsPage() {
               </div>
               {request.additionalInstructions ? <div className="mt-5 rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Customer instructions</p><p className="mt-1 text-sm text-slate-700">{request.additionalInstructions}</p></div> : null}
             </section>
+
+            {(request.status === "APPROVED" || request.status === "SCHEDULED") ? (
+              <section className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-950">Confirm pickup schedule</h3>
+                <p className="mt-1 text-sm text-slate-600">Choose the confirmed collection date and time. Saving updates the request status to SCHEDULED.</p>
+                <form onSubmit={saveSchedule} className="mt-5 space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm font-semibold text-slate-700">
+                      Confirmed pickup date
+                      <input type="date" required min={getToday()} value={scheduleDate || (request.scheduledPickupDate ? request.scheduledPickupDate.slice(0, 10) : "")} onChange={(event) => setScheduleDate(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+                    </label>
+                    <label className="block text-sm font-semibold text-slate-700">
+                      Confirmed time slot
+                      <select required value={scheduleTime || request.scheduledTimeSlot || ""} onChange={(event) => setScheduleTime(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                        <option value="" disabled>Select a time slot</option>
+                        <option value="08:00 AM - 11:00 AM">08:00 AM - 11:00 AM</option>
+                        <option value="11:00 AM - 02:00 PM">11:00 AM - 02:00 PM</option>
+                        <option value="02:00 PM - 05:00 PM">02:00 PM - 05:00 PM</option>
+                        <option value="05:00 PM - 08:00 PM">05:00 PM - 08:00 PM</option>
+                      </select>
+                    </label>
+                  </div>
+                  {scheduleError ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{scheduleError}</p> : null}
+                  {scheduleMessage ? <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{scheduleMessage}</p> : null}
+                  <button type="submit" disabled={savingSchedule} className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                    {savingSchedule ? "Saving schedule..." : request.status === "SCHEDULED" ? "Update pickup schedule" : "Confirm pickup schedule"}
+                  </button>
+                </form>
+              </section>
+            ) : null}
 
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h3 className="text-lg font-bold text-slate-950">Waste items</h3>
