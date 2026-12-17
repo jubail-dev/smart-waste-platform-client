@@ -1,6 +1,6 @@
 import Link from "next/link";
-import WasteCategoryCard from "@/components/public-site/waste-category-card";
-import { getPublicWasteCategories } from "@/lib/public-api";
+import { Suspense } from "react";
+import HomeWasteCategories from "@/components/public-site/home-waste-categories";
 import RequestPickupCTA from "@/components/public-site/request-pickup-cta";
 
 export const metadata = {
@@ -22,10 +22,7 @@ const process = [
   ["05", "Pay and recycle", "Complete payment and follow the waste processing journey."],
 ];
 
-export default async function Home() {
-  const categories = await getPublicWasteCategories();
-  const featuredCategories = categories.slice(0, 3);
-
+export default function Home() {
   return (
     <div className="overflow-hidden bg-[#f8faf7]">
       <section className="relative isolate bg-[#10251d] text-white">
@@ -85,17 +82,15 @@ export default async function Home() {
           </div>
           <Link href="/waste-categories" className="shrink-0 text-sm font-bold text-emerald-700 transition hover:text-emerald-900">All categories ↗</Link>
         </div>
-        {featuredCategories.length > 0 ? (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredCategories.map((category) => <WasteCategoryCard key={category._id} category={category} />)}
-          </div>
-        ) : (
-          <div className="mt-10 rounded-3xl border border-dashed border-emerald-200 bg-white px-6 py-12 text-center">
-            <span className="text-4xl text-emerald-700">♻</span>
-            <p className="mt-3 text-lg font-bold text-slate-800">New collection categories are on the way.</p>
-            <p className="mt-2 text-sm text-slate-500">Active categories will appear here when they are added by the platform team.</p>
-          </div>
-        )}
+        <Suspense
+          fallback={
+            <div className="mt-10 rounded-3xl border border-slate-100 bg-white px-6 py-12 text-center text-sm text-slate-500">
+              Loading available waste categories...
+            </div>
+          }
+        >
+          <HomeWasteCategories />
+        </Suspense>
       </section>
 
       <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
