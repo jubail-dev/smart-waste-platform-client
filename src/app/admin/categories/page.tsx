@@ -1,0 +1,366 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useState } from "react";
+
+type WasteCategory = {
+  _id: string;
+  name: string;
+  description: string;
+  image: string;
+  pricePerKg: number;
+  isActive: boolean;
+  createdAt?: string;
+};
+
+type CategoryForm = {
+  name: string;
+  description: string;
+  image: string;
+  pricePerKg: string;
+  isActive: boolean;
+};
+
+const emptyForm: CategoryForm = {
+  name: "",
+  description: "",
+  image: "",
+  pricePerKg: "",
+  isActive: true,
+};
+
+const API_URL = "http://localhost:5000/api/admin/categories";
+
+export default function AdminCategoriesPage() {
+  const [categories, setCategories] = useState<WasteCategory[]>([]);
+  const [form, setForm] = useState<CategoryForm>(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
+
+  const getToken = useCallback(async () => {
+    const response = await fetch("/api/auth/token", {
+      credentials: "include",
+      cache: "no-store",
+    });
+    const result = await response.json();
+    if (!response.ok || !result.token) {
+      throw new Error("Your login session could not be verified. Please sign in again.");
+    }
+    return result.token as string;
+  }, []);
+
+  const loadCategories = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const token = await getToken();
+      const response = await fetch(API_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not load waste categories.");
+      }
+      setCategories(result.data);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  }, [getToken]);
+
+  useEffect(() => {
+    void loadCategories();
+  }, [loadCategories]);
+
+  const updateField = <K extends keyof CategoryForm>(key: K, value: CategoryForm[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const resetForm = () => {
+    setForm(emptyForm);
+    setEditingId(null);
+    setNotice("");
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+
+    try {
+      const token = await getToken();
+      const response = await fetch(editingId ? `${API_URL}/${editingId}` : API_URL, {
+        method: editingId ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          description: form.description.trim(),
+          image: form.image.trim(),
+          pricePerKg: Number(form.pricePerKg),
+          isActive: form.isActive,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not save the category.");
+      }
+      setNotice(editingId ? "Category updated successfully." : "Category created successfully.");
+      resetForm();
+      await loadCategories();
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Something went wrong.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const startEditing = (category: WasteCategory) => {
+    setEditingId(category._id);
+    setForm({
+      name: category.name,
+      description: category.description,
+      image: category.image,
+      pricePerKg: String(category.pricePerKg),
+      isActive: category.isActive,
+    });
+    setNotice("");
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const toggleStatus = async (category: WasteCategory) => {
+    setError("");
+    setNotice("");
+    try {
+      const token = await getToken();
+      const response = await fetch(`${API_URL}/${category._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ isActive: !category.isActive }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not update category status.");
+      }
+      setNotice(`${category.name} is now ${!category.isActive ? "active" : "inactive"}.`);
+      await loadCategories();
+    } catch (statusError) {
+      setError(statusError instanceof Error ? statusError.message : "Something went wrong.");
+    }
+  };
+
+  const deleteCategory = async (category: WasteCategory) => {
+    const confirmed = window.confirm(
+      `Delete "${category.name}"? If this category is already used in collection requests, the server will deactivate it instead.`
+    );
+    if (!confirmed) return;
+
+    setError("");
+    setNotice("");
+    try {
+      const token = await getToken();
+      const response = await fetch(`${API_URL}/${category._id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not delete category.");
+      }
+      setNotice(result.message || "Category action completed.");
+      await loadCategories();
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Something went wrong.");
+    }
+  };
+
+  const visibleCategories = categories.filter((category) => {
+    const matchesSearch = `${category.name} ${category.description}`.toLowerCase().includes(search.toLowerCase());
+    const matchesFilter =
+      filter === "ALL" ||
+      (filter === "ACTIVE" && category.isActive) ||
+      (filter === "INACTIVE" && !category.isActive);
+    return matchesSearch && matchesFilter;
+  });
+
+  const activeCount = categories.filter((category) => category.isActive).length;
+  const inactiveCount = categories.length - activeCount;
+
+  return (
+    <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-8">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-700">Administration / Management</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-slate-950">Waste Categories</h1>
+              <p className="mt-2 text-sm text-slate-600">Create and manage the waste types available for customer collection requests.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { resetForm(); document.getElementById("category-form")?.scrollIntoView({ behavior: "smooth" }); }}
+              className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              + Add Category
+            </button>
+          </div>
+        </div>
+
+        <section className="mb-8 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">Total Categories</p>
+            <p className="mt-2 text-3xl font-bold text-slate-950">{categories.length}</p>
+          </div>
+          <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">Active Categories</p>
+            <p className="mt-2 text-3xl font-bold text-emerald-700">{activeCount}</p>
+          </div>
+          <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">Inactive Categories</p>
+            <p className="mt-2 text-3xl font-bold text-amber-700">{inactiveCount}</p>
+          </div>
+        </section>
+
+        <section id="category-form" className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">{editingId ? "Edit Category" : "Add New Category"}</h2>
+              <p className="mt-1 text-sm text-slate-500">Fill in the category details below.</p>
+            </div>
+            {editingId && (
+              <button type="button" onClick={resetForm} className="text-sm font-semibold text-slate-500 hover:text-slate-900">
+                Cancel edit
+              </button>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="grid gap-5 md:grid-cols-2">
+            <label className="block">
+              <span className="mb-2 block text-sm font-semibold text-slate-700">Category Name</span>
+              <input required maxLength={80} value={form.name} onChange={(event) => updateField("name", event.target.value)} placeholder="e.g. Plastic Waste" className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-sm font-semibold text-slate-700">Price per kg (৳)</span>
+              <input required min="0" step="0.01" type="number" value={form.pricePerKg} onChange={(event) => updateField("pricePerKg", event.target.value)} placeholder="e.g. 25" className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+            </label>
+            <label className="block md:col-span-2">
+              <span className="mb-2 block text-sm font-semibold text-slate-700">Description</span>
+              <textarea required rows={3} maxLength={500} value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="Describe this type of waste..." className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+            </label>
+            <label className="block md:col-span-2">
+              <span className="mb-2 block text-sm font-semibold text-slate-700">Category Image URL</span>
+              <input required type="url" value={form.image} onChange={(event) => updateField("image", event.target.value)} placeholder="https://example.com/category-image.jpg" className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+              <span className="mt-1 block text-xs text-slate-500">Provide a publicly accessible image URL. Direct image upload is not connected yet.</span>
+            </label>
+            <label className="flex items-center gap-3 md:col-span-2">
+              <input type="checkbox" checked={form.isActive} onChange={(event) => updateField("isActive", event.target.checked)} className="h-4 w-4 accent-emerald-600" />
+              <span className="text-sm font-medium text-slate-700">Make this category active and available to customers</span>
+            </label>
+            {form.image.trim() && (
+              <div className="md:col-span-2">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Image preview</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={form.image} alt="Category preview" className="h-36 w-48 rounded-xl border border-slate-200 bg-slate-50 object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+              </div>
+            )}
+            <div className="flex flex-wrap gap-3 md:col-span-2">
+              <button disabled={saving} type="submit" className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+                {saving ? "Saving..." : editingId ? "Save Changes" : "Create Category"}
+              </button>
+              <button type="button" onClick={resetForm} className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                Reset
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{notice}</div>}
+        {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <h2 className="font-bold text-slate-900">All Categories</h2>
+              <p className="mt-1 text-sm text-slate-500">{visibleCategories.length} of {categories.length} categories</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search categories..." className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500" />
+              <select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500">
+                <option value="ALL">All statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="p-12 text-center text-sm text-slate-500">Loading categories...</div>
+          ) : error && categories.length === 0 ? (
+            <div className="p-12 text-center text-sm text-slate-500">Categories could not be loaded. Check the message above and try refreshing.</div>
+          ) : visibleCategories.length === 0 ? (
+            <div className="p-12 text-center">
+              <div className="text-4xl">♻</div>
+              <p className="mt-3 font-semibold text-slate-800">No categories found</p>
+              <p className="mt-1 text-sm text-slate-500">{search || filter !== "ALL" ? "Try changing your search or filter." : "Create your first waste category using the form above."}</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[850px] text-left text-sm">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th className="px-5 py-4 font-semibold">Category</th>
+                    <th className="px-5 py-4 font-semibold">Price / kg</th>
+                    <th className="px-5 py-4 font-semibold">Status</th>
+                    <th className="px-5 py-4 text-right font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {visibleCategories.map((category) => (
+                    <tr key={category._id} className="transition hover:bg-slate-50/70">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-4">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={category.image} alt={category.name} className="h-14 w-14 rounded-xl border border-slate-200 bg-slate-50 object-cover" />
+                          <div className="max-w-md">
+                            <p className="font-semibold text-slate-900">{category.name}</p>
+                            <p className="mt-1 line-clamp-2 text-xs text-slate-500">{category.description}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 font-semibold text-slate-800">৳ {category.pricePerKg.toLocaleString()}</td>
+                      <td className="px-5 py-4">
+                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${category.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                          {category.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex justify-end gap-2">
+                          <button type="button" onClick={() => startEditing(category)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">Edit</button>
+                          <button type="button" onClick={() => void toggleStatus(category)} className="rounded-lg border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50">{category.isActive ? "Deactivate" : "Activate"}</button>
+                          <button type="button" onClick={() => void deleteCategory(category)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
