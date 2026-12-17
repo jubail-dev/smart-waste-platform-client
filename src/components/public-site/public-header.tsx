@@ -25,6 +25,19 @@ function getDashboardPath(role?: string) {
   }
 }
 
+function getRoleLabel(role?: string) {
+  switch (role?.toUpperCase()) {
+    case "ADMIN":
+      return "Administrator";
+    case "OPERATOR":
+      return "Collection operator";
+    case "CUSTOMER":
+      return "Customer account";
+    default:
+      return "EcoCycle member";
+  }
+}
+
 export default function PublicHeader() {
   const pathname = usePathname();
   const router = useRouter();
@@ -47,15 +60,15 @@ export default function PublicHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-emerald-950/5 bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
+    <header className="sticky top-0 z-50 border-b border-emerald-900/10 bg-gradient-to-r from-[#edf6ef]/95 via-[#f8fbf8]/95 to-[#eaf4ed]/95 shadow-[0_5px_24px_rgba(22,101,52,0.06)] backdrop-blur-2xl">
+      <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
           onClick={closeMenus}
-          className="flex items-center gap-3"
+          className="group flex shrink-0 items-center gap-3"
           aria-label="EcoCycle home"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-700 text-2xl text-white shadow-lg shadow-emerald-900/15">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-800 text-2xl text-white shadow-lg shadow-emerald-900/20 transition duration-300 group-hover:-rotate-6 group-hover:scale-105">
             ♻
           </span>
           <span className="leading-tight">
@@ -68,13 +81,15 @@ export default function PublicHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-1 rounded-full border border-white/80 bg-white/65 p-1.5 shadow-sm shadow-emerald-950/5 lg:flex" aria-label="Main navigation">
           {navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`text-sm font-semibold transition-colors hover:text-emerald-700 ${
-                pathname === item.href ? "text-emerald-700" : "text-slate-600"
+              className={`rounded-full px-4 py-2.5 text-[13px] font-bold transition-all duration-200 hover:bg-emerald-50 hover:text-emerald-800 ${
+                pathname === item.href
+                  ? "bg-emerald-100/90 text-emerald-900 shadow-sm"
+                  : "text-slate-600"
               }`}
               aria-current={pathname === item.href ? "page" : undefined}
             >
@@ -85,52 +100,71 @@ export default function PublicHeader() {
 
         <div className="hidden items-center gap-3 lg:flex">
           {isPending ? (
-            <span className="h-10 w-28 animate-pulse rounded-full bg-slate-100" />
+            <span className="h-11 w-36 animate-pulse rounded-full bg-emerald-100/80" />
           ) : user ? (
             <>
               <Link
                 href={dashboardPath}
-                className="rounded-full bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/10 transition hover:-translate-y-0.5 hover:bg-emerald-800"
+                className="group inline-flex items-center gap-2.5 rounded-full border border-emerald-700/20 bg-gradient-to-r from-emerald-800 to-emerald-700 px-5 py-3 text-[13px] font-bold text-white shadow-lg shadow-emerald-900/15 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-900 hover:to-emerald-800 hover:shadow-emerald-900/25"
               >
+                <svg viewBox="0 0 24 24" fill="none" className="h-[17px] w-[17px]" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+                  <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+                  <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+                  <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+                </svg>
                 Dashboard
+                <span className="text-emerald-200 transition-transform group-hover:translate-x-0.5">↗</span>
               </Link>
+
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setProfileOpen((open) => !open)}
-                  className="flex max-w-48 items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-3 text-left transition hover:border-emerald-300"
+                  className="flex max-w-56 items-center gap-2.5 rounded-full border border-emerald-900/10 bg-white/85 py-1.5 pl-1.5 pr-3.5 text-left shadow-sm shadow-emerald-950/5 transition duration-200 hover:border-emerald-300 hover:bg-white hover:shadow-md"
                   aria-expanded={profileOpen}
                   aria-label="Open profile menu"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-sm font-bold text-emerald-800">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 to-emerald-200 text-sm font-extrabold text-emerald-900 shadow-sm ring-1 ring-emerald-700/10">
                     {user.image ? (
                       <img src={user.image} alt="" className="h-full w-full object-cover" />
                     ) : (
                       (user.name || user.email || "U").slice(0, 1).toUpperCase()
                     )}
                   </span>
-                  <span className="max-w-28 truncate text-sm font-semibold text-slate-700">
-                    {user.name || "My account"}
+                  <span className="min-w-0">
+                    <span className="block max-w-32 truncate text-[13px] font-extrabold leading-4 text-slate-800">
+                      {user.name || "My account"}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] font-semibold tracking-wide text-emerald-700">
+                      {getRoleLabel(user.role)}
+                    </span>
                   </span>
-                  <span className="text-xs text-slate-400">▾</span>
+                  <svg viewBox="0 0 20 20" fill="none" className={`ml-1 h-4 w-4 shrink-0 text-slate-400 transition-transform ${profileOpen ? "rotate-180" : ""}`} aria-hidden="true">
+                    <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </button>
+
                 {profileOpen && (
-                  <div className="absolute right-0 top-14 w-56 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-900/10">
-                    <div className="border-b border-slate-100 px-3 py-2">
-                      <p className="truncate text-sm font-bold text-slate-900">{user.name || "Account"}</p>
-                      <p className="truncate text-xs text-slate-500">{user.email}</p>
+                  <div className="absolute right-0 top-[58px] w-64 rounded-2xl border border-emerald-900/10 bg-white/98 p-2.5 shadow-2xl shadow-slate-900/15 backdrop-blur-xl">
+                    <div className="rounded-xl bg-gradient-to-r from-emerald-50 to-[#f5faf5] px-3 py-3">
+                      <p className="truncate text-sm font-extrabold text-slate-900">{user.name || "Account"}</p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p>
+                      <span className="mt-2 inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                        {getRoleLabel(user.role)}
+                      </span>
                     </div>
                     <Link
                       href={user.role?.toUpperCase() === "CUSTOMER" ? "/dashboard/profile" : dashboardPath}
                       onClick={closeMenus}
-                      className="mt-1 block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                      className="mt-2 block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
                     >
-                      Profile
+                      My profile
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50"
+                      className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
                     >
                       Log out
                     </button>
@@ -140,10 +174,10 @@ export default function PublicHeader() {
             </>
           ) : (
             <>
-              <Link href="/login" className="px-4 py-3 text-sm font-bold text-slate-700 transition hover:text-emerald-700">
+              <Link href="/login" className="rounded-full px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-white/70 hover:text-emerald-800">
                 Log in
               </Link>
-              <Link href="/signup" className="rounded-full bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/10 transition hover:-translate-y-0.5 hover:bg-emerald-800">
+              <Link href="/signup" className="rounded-full bg-gradient-to-r from-emerald-800 to-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:from-emerald-900 hover:to-emerald-800">
                 Get started
               </Link>
             </>
@@ -153,7 +187,7 @@ export default function PublicHeader() {
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-800 lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-900/10 bg-white/75 text-xl text-emerald-900 shadow-sm transition hover:bg-white lg:hidden"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
         >
@@ -162,15 +196,17 @@ export default function PublicHeader() {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-slate-100 bg-white px-5 py-5 shadow-lg lg:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1" aria-label="Mobile navigation">
+        <div className="border-t border-emerald-900/10 bg-[#f5faf6]/98 px-5 py-5 shadow-lg backdrop-blur-xl lg:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-col gap-1" aria-label="Main navigation">
             {navigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={closeMenus}
-                className={`rounded-xl px-4 py-3 text-sm font-semibold ${
-                  pathname === item.href ? "bg-emerald-50 text-emerald-800" : "text-slate-700 hover:bg-slate-50"
+                className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                  pathname === item.href
+                    ? "bg-emerald-100 text-emerald-900"
+                    : "text-slate-700 hover:bg-white"
                 }`}
               >
                 {item.label}
@@ -178,13 +214,26 @@ export default function PublicHeader() {
             ))}
             {user ? (
               <>
-                <Link href={dashboardPath} onClick={closeMenus} className="mt-2 rounded-xl bg-emerald-700 px-4 py-3 text-center text-sm font-bold text-white">
+                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-emerald-900/10 bg-white/85 p-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-sm font-extrabold text-emerald-900">
+                    {user.image ? (
+                      <img src={user.image} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      (user.name || user.email || "U").slice(0, 1).toUpperCase()
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-extrabold text-slate-800">{user.name || "My account"}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-emerald-700">{getRoleLabel(user.role)}</span>
+                  </span>
+                </div>
+                <Link href={dashboardPath} onClick={closeMenus} className="mt-2 rounded-xl bg-emerald-800 px-4 py-3 text-center text-sm font-bold text-white shadow-md shadow-emerald-900/10">
                   Go to dashboard
                 </Link>
                 <Link
                   href={user.role?.toUpperCase() === "CUSTOMER" ? "/dashboard/profile" : dashboardPath}
                   onClick={closeMenus}
-                  className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-white"
                 >
                   My profile
                 </Link>
@@ -194,10 +243,10 @@ export default function PublicHeader() {
               </>
             ) : (
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <Link href="/login" onClick={closeMenus} className="rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-700">
+                <Link href="/login" onClick={closeMenus} className="rounded-xl border border-emerald-900/10 bg-white px-4 py-3 text-center text-sm font-bold text-slate-700">
                   Log in
                 </Link>
-                <Link href="/signup" onClick={closeMenus} className="rounded-xl bg-emerald-700 px-4 py-3 text-center text-sm font-bold text-white">
+                <Link href="/signup" onClick={closeMenus} className="rounded-xl bg-emerald-800 px-4 py-3 text-center text-sm font-bold text-white">
                   Register
                 </Link>
               </div>
