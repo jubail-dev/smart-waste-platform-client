@@ -96,7 +96,8 @@ export default function AdminPaymentsPage() {
         <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Total Transactions</p><p className="mt-2 text-3xl font-bold text-slate-950">{summary.totalTransactions}</p></div>
           <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Verified Payments</p><p className="mt-2 text-3xl font-bold text-emerald-700">{summary.paidTransactions}</p></div>
-          <div className="rounded-2xl border border-red-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Failed Payments</p><p className="mt-2 text-3xl font-bold text-red-700">{summary.failedTransactions}</p></div>\n          <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Pending Payments</p><p className="mt-2 text-3xl font-bold text-amber-700">{summary.pendingTransactions}</p></div>
+          <div className="rounded-2xl border border-red-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Failed Payments</p><p className="mt-2 text-3xl font-bold text-red-700">{summary.failedTransactions}</p></div>
+          <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Pending Payments</p><p className="mt-2 text-3xl font-bold text-amber-700">{summary.pendingTransactions}</p></div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Total Revenue (Paid)</p><p className="mt-2 text-3xl font-bold text-slate-950">৳{Number(summary.totalPaid || 0).toFixed(2)}</p></div>
         </section>
 
