@@ -1,69 +1,173 @@
-import Image from "next/image";
+import Link from "next/link";
+import WasteCategoryCard from "@/components/public-site/waste-category-card";
+import { getPublicWasteCategories } from "@/lib/public-api";
 
-export default function Home() {
+export const metadata = {
+  title: "EcoCycle | Smart Waste Collection & Recycling",
+  description: "Request waste collection, follow your pickup and discover more responsible recycling with EcoCycle.",
+};
+
+const benefits = [
+  ["01", "Easy to request", "Submit a collection request with your waste details and preferred pickup information."],
+  ["02", "Clear progress", "Follow your request as it moves through review, scheduling, collection and payment."],
+  ["03", "More responsible", "Support better sorting and recycling habits with clearer collection records."],
+];
+
+const process = [
+  ["01", "Submit a request", "Choose waste categories and share your pickup details."],
+  ["02", "Admin reviews", "The team reviews the request and assigns an operator."],
+  ["03", "Pickup is scheduled", "The operator confirms a suitable pickup schedule."],
+  ["04", "Waste is collected", "Collected quantities and the final service fee are recorded."],
+  ["05", "Pay and recycle", "Complete payment and follow the waste processing journey."],
+];
+
+export default async function Home() {
+  const categories = await getPublicWasteCategories();
+  const featuredCategories = categories.slice(0, 3);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="overflow-hidden bg-[#f8faf7]">
+      <section className="relative isolate bg-[#10251d] text-white">
+        <div className="absolute inset-0 -z-10 bg-cover bg-center opacity-30" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1532996122724-a3c354a0b15b?auto=format&fit=crop&w=2000&q=90')" }} />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#10251d] via-[#10251d]/95 to-[#10251d]/55" />
+        <div className="mx-auto grid min-h-[650px] max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:py-24">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
+              <span className="h-2 w-2 rounded-full bg-lime-300" /> A cleaner way forward
+            </span>
+            <h1 className="mt-7 text-5xl font-black leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+              Waste less.
+              <span className="block text-emerald-300">Live greener.</span>
+              <span className="block">Start with one pickup.</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-base leading-8 text-emerald-50/75 sm:text-lg">
+              Make waste collection simpler. Request a pickup, follow each step and help useful materials find their way back into the cycle.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link href="/login" className="inline-flex items-center justify-center rounded-full bg-emerald-400 px-7 py-4 text-sm font-extrabold text-emerald-950 shadow-lg shadow-emerald-950/20 transition hover:-translate-y-1 hover:bg-emerald-300">
+                Request waste pickup <span className="ml-3 text-lg">↗</span>
+              </Link>
+              <Link href="/services" className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/5 px-7 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/10">
+                Explore services
+              </Link>
+            </div>
+            <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-xs font-semibold text-emerald-50/70">
+              <span>✓ Simple digital requests</span>
+              <span>✓ Transparent progress</span>
+              <span>✓ Recycling awareness</span>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[500px]">
+            <div className="absolute -inset-5 rounded-[3rem] bg-emerald-400/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur">
+              <div className="min-h-[420px] rounded-[2rem] bg-cover bg-center" style={{ backgroundImage: "linear-gradient(180deg, rgba(7,32,22,.02) 35%, rgba(7,32,22,.8)), url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1100&q=85')" }}>
+                <div className="flex min-h-[420px] flex-col justify-end p-7 sm:p-9">
+                  <span className="w-fit rounded-full bg-lime-300 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-950">Better habits, together</span>
+                  <p className="mt-4 max-w-xs text-3xl font-black leading-tight text-white">Every thoughtful choice makes a difference.</p>
+                  <p className="mt-3 text-sm leading-6 text-white/75">A connected journey from collection to responsible processing.</p>
+                </div>
+              </div>
+            </div>
+            <div className="absolute -bottom-7 -left-5 hidden rounded-2xl border border-emerald-100 bg-white p-4 text-slate-900 shadow-xl sm:block">
+              <span className="block text-2xl">♻</span>
+              <span className="mt-1 block text-xs font-extrabold">Keep materials in use</span>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">What can we collect?</p>
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Explore active waste categories.</h2>
+            <p className="mt-4 text-sm leading-7 text-slate-600">Browse the categories currently available in the platform. The list is connected to the administrator-managed database.</p>
+          </div>
+          <Link href="/waste-categories" className="shrink-0 text-sm font-bold text-emerald-700 transition hover:text-emerald-900">All categories ↗</Link>
         </div>
-      </main>
+        {featuredCategories.length > 0 ? (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredCategories.map((category) => <WasteCategoryCard key={category._id} category={category} />)}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-3xl border border-dashed border-emerald-200 bg-white px-6 py-12 text-center">
+            <span className="text-4xl text-emerald-700">♻</span>
+            <p className="mt-3 text-lg font-bold text-slate-800">New collection categories are on the way.</p>
+            <p className="mt-2 text-sm text-slate-500">Active categories will appear here when they are added by the platform team.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Why EcoCycle</p>
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">A more thoughtful way to manage waste.</h2>
+            <p className="mt-4 text-sm leading-7 text-slate-600">A clear process helps customers and collection teams stay on the same page.</p>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {benefits.map(([number, title, description]) => (
+              <article key={number} className="rounded-3xl border border-slate-100 bg-[#f8faf7] p-8">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-sm font-black text-emerald-800">{number}</span>
+                <h3 className="mt-6 text-xl font-extrabold text-slate-900">{title}</h3>
+                <p className="mt-3 text-sm leading-7 text-slate-600">{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+        <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">How it works</p>
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Five steps. One cleaner cycle.</h2>
+            <p className="mt-5 text-sm leading-7 text-slate-600">From the first request to the final recycling record, each stage has a clear place in the process.</p>
+            <Link href="/services" className="mt-8 inline-flex rounded-full border border-emerald-700 px-6 py-3.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-700 hover:text-white">See how our services work</Link>
+          </div>
+          <div className="space-y-4">
+            {process.map(([number, title, description], index) => (
+              <div key={number} className="flex gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+                <div className="flex flex-col items-center">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">{number}</span>
+                  {index !== process.length - 1 && <span className="mt-2 h-full min-h-5 w-px bg-emerald-100" />}
+                </div>
+                <div className="pb-1">
+                  <h3 className="text-base font-extrabold text-slate-900">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#eaf3eb] px-5 py-20 sm:px-8">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-800">Recycling awareness</p>
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Give useful materials another chance.</h2>
+            <p className="mt-5 text-sm leading-7 text-slate-700">Separating waste thoughtfully can make collection and sorting easier. Keep recyclable materials clean and dry where possible, and follow the category guidance available in the platform.</p>
+            <Link href="/waste-categories" className="mt-8 inline-flex rounded-full bg-emerald-800 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-900">Explore waste categories</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="min-h-48 rounded-[2rem] bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1532996122724-a3c354a0b15b?auto=format&fit=crop&w=700&q=80')" }} />
+            <div className="mt-10 min-h-48 rounded-[2rem] bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=700&q=80')" }} />
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#10251d] px-5 py-20 text-white sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-[2rem] border border-white/10 bg-white/5 p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Take the next step</p>
+            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Ready to make waste collection easier?</h2>
+            <p className="mt-4 text-sm leading-7 text-emerald-50/70">Create your customer account and send your first pickup request.</p>
+          </div>
+          <Link href="/signup" className="inline-flex shrink-0 items-center justify-center rounded-full bg-emerald-400 px-7 py-4 text-sm font-extrabold text-emerald-950 transition hover:-translate-y-1 hover:bg-emerald-300">Create your account ↗</Link>
+        </div>
+      </section>
     </div>
   );
 }
