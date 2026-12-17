@@ -1,6 +1,7 @@
 import Link from "next/link";
 import WasteCategoryCard from "@/components/public-site/waste-category-card";
 import { getPublicWasteCategories } from "@/lib/public-api";
+import RequestPickupCTA from "@/components/public-site/request-pickup-cta";
 
 export const metadata = {
   title: "EcoCycle | Smart Waste Collection & Recycling",
@@ -44,9 +45,7 @@ export default async function Home() {
               Make waste collection simpler. Request a pickup, follow each step and help useful materials find their way back into the cycle.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/login" className="inline-flex items-center justify-center rounded-full bg-emerald-400 px-7 py-4 text-sm font-extrabold text-emerald-950 shadow-lg shadow-emerald-950/20 transition hover:-translate-y-1 hover:bg-emerald-300">
-                Request waste pickup <span className="ml-3 text-lg">↗</span>
-              </Link>
+              <RequestPickupCTA />
               <Link href="/services" className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/5 px-7 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/10">
                 Explore services
               </Link>
