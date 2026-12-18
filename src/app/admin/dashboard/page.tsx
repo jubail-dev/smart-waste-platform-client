@@ -17,6 +17,7 @@ type Statistics = {
 };
 
 type MonthlyPoint = { _id: string; count?: number; total?: number };
+type AreaCollectionPoint = { _id: string; totalWeight: number; requestCount: number };
 type CategoryPoint = { _id: string; weight: number; count: number };
 type StatusPoint = { _id: string; count: number };
 type RecyclingPoint = { name: string; weight: number };
@@ -26,6 +27,7 @@ type DashboardData = {
   charts: {
     monthlyRequests: MonthlyPoint[];
     monthlyWasteCollection: MonthlyPoint[];
+    areaWiseCollection: AreaCollectionPoint[];
     monthlyRevenue: MonthlyPoint[];
     categoryDistribution: CategoryPoint[];
     recycling: RecyclingPoint[];
@@ -48,6 +50,7 @@ const emptyDashboard: DashboardData = {
   charts: {
     monthlyRequests: [],
     monthlyWasteCollection: [],
+    areaWiseCollection: [],
     monthlyRevenue: [],
     categoryDistribution: [],
     recycling: [],
@@ -335,6 +338,20 @@ export default function AdminDashboardPage() {
                 valueKey="total"
                 color="bg-sky-500"
                 formatter={(value) => `৳${value.toLocaleString()}`}
+              />
+            </section>
+
+            <section className="mt-5">
+              <DistributionList
+                title="Area-wise Collection Statistics"
+                subtitle="Actual waste collected and completed collection requests by area"
+                items={dashboard.charts.areaWiseCollection.map((item) => ({
+                  label: `${item._id} (${item.requestCount} requests)`,
+                  value: item.totalWeight,
+                }))}
+                label="Collection area"
+                value="Actual collected weight"
+                suffix="kg"
               />
             </section>
 
