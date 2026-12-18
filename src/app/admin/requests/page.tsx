@@ -34,6 +34,7 @@ type CollectionRequest = {
 type Operator = { _id: string; name: string; email: string; phone?: string };
 
 type Pagination = { page: number; limit: number; total: number; totalPages: number };
+type RequestSortField = "createdAt" | "preferredPickupDate" | "requestNumber" | "estimatedFee" | "status" | "paymentStatus";
 
 const API_URL = "http://localhost:5000/api/admin";
 const statuses: RequestStatus[] = ["REQUESTED", "APPROVED", "REJECTED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "CANCELLED"];
@@ -53,6 +54,8 @@ export default function AdminRequestsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [paymentStatus, setPaymentStatus] = useState("ALL");
+  const [sortBy, setSortBy] = useState<RequestSortField>("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -73,7 +76,7 @@ export default function AdminRequestsPage() {
       setLoading(true);
       setError("");
       const token = await getToken();
-      const query = new URLSearchParams({ page: String(page), limit: "10", search, status, paymentStatus });
+      const query = new URLSearchParams({ page: String(page), limit: "10", search, status, paymentStatus, sortBy, sortOrder });
       const [requestResponse, operatorResponse] = await Promise.all([
         fetch(`${API_URL}/requests?${query}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }),
         fetch(`${API_URL}/request-operators`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }),
@@ -89,7 +92,7 @@ export default function AdminRequestsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getToken, search, status, paymentStatus]);
+  }, [getToken, search, status, paymentStatus, sortBy, sortOrder]);
 
   useEffect(() => { void loadData(pagination.page); }, [loadData, pagination.page]);
 
@@ -156,10 +159,12 @@ export default function AdminRequestsPage() {
         {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="grid gap-3 border-b border-slate-100 p-5 md:grid-cols-3">
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} placeholder="Search request number, address, area..." className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" />
+          <div className="grid gap-3 border-b border-slate-100 p-5 md:grid-cols-2 xl:grid-cols-5">
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} placeholder="Search request, customer name/email, address, area..." className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" />
             <select value={status} onChange={(event) => { setStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="ALL">All request statuses</option>{statuses.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}</select>
             <select value={paymentStatus} onChange={(event) => { setPaymentStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="ALL">All payment statuses</option>{paymentStatuses.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+            <select aria-label="Sort requests by" value={sortBy} onChange={(event) => { setSortBy(event.target.value as RequestSortField); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="createdAt">Recently added</option><option value="preferredPickupDate">Pickup date</option><option value="requestNumber">Request number</option><option value="estimatedFee">Estimated fee</option><option value="status">Request status</option><option value="paymentStatus">Payment status</option></select>
+            <select aria-label="Sort direction" value={sortOrder} onChange={(event) => { setSortOrder(event.target.value as "asc" | "desc"); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"><option value="desc">Descending</option><option value="asc">Ascending</option></select>
           </div>
 
           {loading ? <div className="p-14 text-center text-sm text-slate-500">Loading collection requests...</div>
