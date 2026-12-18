@@ -316,14 +316,14 @@ export default function AdminDashboardPage() {
               <BarChart
                 title="Monthly Collection Requests"
                 subtitle="Requests created during the last six months"
-                data={dashboard.charts.monthlyRequests}
+                data={dashboard.charts.monthlyRequests ?? []}
                 valueKey="count"
                 color="bg-emerald-500"
               />
               <BarChart
                 title="Monthly Waste Collection"
                 subtitle="Actual waste collected during the last six months"
-                data={dashboard.charts.monthlyWasteCollection}
+                data={dashboard.charts.monthlyWasteCollection ?? []}
                 valueKey="total"
                 color="bg-teal-500"
                 formatter={(value) => `${value.toLocaleString()} kg`}
@@ -331,7 +331,7 @@ export default function AdminDashboardPage() {
               <BarChart
                 title="Monthly Revenue"
                 subtitle="Successful payments during the last six months"
-                data={dashboard.charts.monthlyRevenue}
+                data={dashboard.charts.monthlyRevenue ?? []}
                 valueKey="total"
                 color="bg-sky-500"
                 formatter={(value) => `৳${value.toLocaleString()}`}
