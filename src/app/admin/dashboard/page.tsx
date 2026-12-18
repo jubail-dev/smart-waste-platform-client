@@ -25,6 +25,7 @@ type DashboardData = {
   statistics: Statistics;
   charts: {
     monthlyRequests: MonthlyPoint[];
+    monthlyWasteCollection: MonthlyPoint[];
     monthlyRevenue: MonthlyPoint[];
     categoryDistribution: CategoryPoint[];
     recycling: RecyclingPoint[];
@@ -46,6 +47,7 @@ const emptyDashboard: DashboardData = {
   },
   charts: {
     monthlyRequests: [],
+    monthlyWasteCollection: [],
     monthlyRevenue: [],
     categoryDistribution: [],
     recycling: [],
@@ -310,13 +312,21 @@ export default function AdminDashboardPage() {
               })}
             </section>
 
-            <section className="mt-8 grid gap-5 xl:grid-cols-2">
+            <section className="mt-8 grid gap-5 xl:grid-cols-3">
               <BarChart
                 title="Monthly Collection Requests"
                 subtitle="Requests created during the last six months"
                 data={dashboard.charts.monthlyRequests}
                 valueKey="count"
                 color="bg-emerald-500"
+              />
+              <BarChart
+                title="Monthly Waste Collection"
+                subtitle="Actual waste collected during the last six months"
+                data={dashboard.charts.monthlyWasteCollection}
+                valueKey="total"
+                color="bg-teal-500"
+                formatter={(value) => `${value.toLocaleString()} kg`}
               />
               <BarChart
                 title="Monthly Revenue"
