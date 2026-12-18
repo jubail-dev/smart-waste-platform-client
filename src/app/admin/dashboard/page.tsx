@@ -18,6 +18,14 @@ type Statistics = {
 
 type MonthlyPoint = { _id: string; count?: number; total?: number };
 type AreaCollectionPoint = { _id: string; totalWeight: number; requestCount: number };
+type RecyclingCenterPerformancePoint = {
+  _id: string;
+  totalActualWeight: number;
+  totalRecyclableWeight: number;
+  totalNonRecyclableWeight: number;
+  totalRecords: number;
+  processedRecords: number;
+};
 type CategoryPoint = { _id: string; weight: number; count: number };
 type StatusPoint = { _id: string; count: number };
 type RecyclingPoint = { name: string; weight: number };
@@ -28,6 +36,7 @@ type DashboardData = {
     monthlyRequests: MonthlyPoint[];
     monthlyWasteCollection: MonthlyPoint[];
     areaWiseCollection: AreaCollectionPoint[];
+    recyclingCenterPerformance: RecyclingCenterPerformancePoint[];
     monthlyRevenue: MonthlyPoint[];
     categoryDistribution: CategoryPoint[];
     recycling: RecyclingPoint[];
@@ -51,6 +60,7 @@ const emptyDashboard: DashboardData = {
     monthlyRequests: [],
     monthlyWasteCollection: [],
     areaWiseCollection: [],
+    recyclingCenterPerformance: [],
     monthlyRevenue: [],
     categoryDistribution: [],
     recycling: [],
@@ -353,6 +363,25 @@ export default function AdminDashboardPage() {
                 value="Actual collected weight"
                 suffix="kg"
               />
+            </section>
+
+            <section className="mt-5">
+              <DistributionList
+                title="Recycling Center Performance"
+                subtitle="Actual, recyclable and non-recyclable waste processed by each center"
+                items={dashboard.charts.recyclingCenterPerformance.flatMap((item) => [
+                  { label: `${item._id} — Recyclable`, value: item.totalRecyclableWeight },
+                  { label: `${item._id} — Non-recyclable`, value: item.totalNonRecyclableWeight },
+                ])}
+                label="Recycling center"
+                value="Recorded weight"
+                suffix="kg"
+              />
+              {dashboard.charts.recyclingCenterPerformance.length > 0 && (
+                <p className="mt-3 text-xs text-slate-500">
+                  {dashboard.charts.recyclingCenterPerformance.reduce((sum, item) => sum + item.processedRecords, 0)} of {dashboard.charts.recyclingCenterPerformance.reduce((sum, item) => sum + item.totalRecords, 0)} records marked as processed.
+                </p>
+              )}
             </section>
 
             <section className="mt-5 grid gap-5 xl:grid-cols-2">
