@@ -211,13 +211,13 @@ export default function OperatorRecyclingPage() {
                     <label className="text-sm font-semibold text-slate-700">Non-recyclable weight (kg)
                       <input required type="number" min="0" max={item.actualWeightKg} step="0.01" value={formItem.nonRecyclableWeightKg} onChange={(event) => updateItem(index, { nonRecyclableWeightKg: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" />
                     </label>
-                    <label className="text-sm font-semibold text-slate-700">Recycling center (optional)
-                      <select value={formItem.recyclingCenter} onChange={(event) => updateItem(index, { recyclingCenter: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
+                    <label className="text-sm font-semibold text-slate-700">Recycling center <span className="text-red-600">*</span>
+                      <select required value={formItem.recyclingCenter} onChange={(event) => updateItem(index, { recyclingCenter: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
                         <option value="">Select a recycling center</option>
                         {formItem.recyclingCenter && !centers.some((center) => center.centerName === formItem.recyclingCenter) ? <option value={formItem.recyclingCenter}>{formItem.recyclingCenter} (previously selected)</option> : null}
                         {centers.map((center) => <option key={center._id} value={center.centerName}>{center.centerName} · {center.cityOrDistrict}</option>)}
                       </select>
-                      {centers.length === 0 ? <span className="mt-1 block text-xs font-normal text-slate-500">No active centers available. Admin can add one from Recycling Centers.</span> : null}
+                      {centers.length === 0 ? <span className="mt-1 block text-xs font-normal text-red-600">No active recycling centers are available. Ask Admin to add or activate a center before saving.</span> : <span className="mt-1 block text-xs font-normal text-slate-500">Select an active center for this waste category.</span>}
                     </label>
                     <label className="text-sm font-semibold text-slate-700">Processing status
                       <select value={formItem.processingStatus} onChange={(event) => updateItem(index, { processingStatus: event.target.value as FormItem["processingStatus"] })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
@@ -233,7 +233,7 @@ export default function OperatorRecyclingPage() {
                 </div>;
               })}
               <p className="text-xs leading-5 text-slate-500">The two weights must add up to the actual collected weight for every category. The request becomes COMPLETED only when every category is marked PROCESSED.</p>
-              <button type="submit" disabled={saving || selectedRequest.status === "COMPLETED"} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving recycling details..." : selectedRequest.status === "COMPLETED" ? "Collection completed" : "Save recycling records"}</button>
+              <button type="submit" disabled={saving || selectedRequest.status === "COMPLETED" || centers.length === 0} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving recycling details..." : selectedRequest.status === "COMPLETED" ? "Collection completed" : "Save recycling records"}</button>
             </form>
           </section> : null}
         </div>}
