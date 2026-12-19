@@ -210,10 +210,10 @@ export default function OperatorRecyclingPage() {
                   </div>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <label className="text-sm font-semibold text-slate-700">Recyclable weight (kg)
-                      <input required type="number" min="0" max={item.actualWeightKg} step="0.01" value={formItem.recyclableWeightKg} onChange={(event) => updateItem(index, { recyclableWeightKg: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" />
+                      <input required type="number" min="0" max={item.actualWeightKg} step="0.01" value={formItem.recyclableWeightKg} disabled={selectedRequest.status === "COMPLETED"} onChange={(event) => updateItem(index, { recyclableWeightKg: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" />
                     </label>
                     <label className="text-sm font-semibold text-slate-700">Non-recyclable weight (kg)
-                      <input required type="number" min="0" max={item.actualWeightKg} step="0.01" value={formItem.nonRecyclableWeightKg} onChange={(event) => updateItem(index, { nonRecyclableWeightKg: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" />
+                      <input required type="number" min="0" max={item.actualWeightKg} step="0.01" value={formItem.nonRecyclableWeightKg} disabled={selectedRequest.status === "COMPLETED"} onChange={(event) => updateItem(index, { nonRecyclableWeightKg: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" />
                     </label>
                     <label className="text-sm font-semibold text-slate-700">Recycling center <span className="text-red-600">*</span>
                       <select required value={formItem.recyclingCenter} onChange={(event) => updateItem(index, { recyclingCenter: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
@@ -224,20 +224,20 @@ export default function OperatorRecyclingPage() {
                       {centers.length === 0 ? <span className="mt-1 block text-xs font-normal text-red-600">No active recycling centers are available. Ask Admin to add or activate a center before saving.</span> : <span className="mt-1 block text-xs font-normal text-slate-500">Select an active center for this waste category.</span>}
                     </label>
                     <label className="text-sm font-semibold text-slate-700">Processing status
-                      <select value={formItem.processingStatus} onChange={(event) => updateItem(index, { processingStatus: event.target.value as FormItem["processingStatus"] })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
+                      <select value={formItem.processingStatus} disabled={selectedRequest.status === "COMPLETED"} onChange={(event) => updateItem(index, { processingStatus: event.target.value as FormItem["processingStatus"] })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
                         <option value="PENDING">Pending</option>
                         <option value="PROCESSED">Processed</option>
                       </select>
                     </label>
                   </div>
                   <label className="mt-4 block text-sm font-semibold text-slate-700">Processing notes (optional)
-                    <textarea rows={2} maxLength={1000} value={formItem.notes} onChange={(event) => updateItem(index, { notes: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" placeholder="Add sorting or recycling notes..." />
+                    <textarea rows={2} maxLength={1000} value={formItem.notes} disabled={selectedRequest.status === "COMPLETED"} onChange={(event) => updateItem(index, { notes: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" placeholder="Add sorting or recycling notes..." />
                   </label>
                   <p className={`mt-3 text-xs font-semibold ${Math.abs(total - item.actualWeightKg) <= 0.01 ? "text-emerald-700" : "text-amber-700"}`}>Recyclable + Non-recyclable = {total.toFixed(2)} kg / {item.actualWeightKg} kg actual</p>
                 </div>;
               })}
-              <p className="text-xs leading-5 text-slate-500">The two weights must add up to the actual collected weight for every category. The request becomes COMPLETED only when every category is marked PROCESSED.</p>
-              <button type="submit" disabled={saving || selectedRequest.status === "COMPLETED" || centers.length === 0} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving recycling details..." : selectedRequest.status === "COMPLETED" ? "Collection completed" : "Save recycling records"}</button>
+              <p className="text-xs leading-5 text-slate-500">{selectedRequest.status === "COMPLETED" ? "This request is already completed. You can update the recycling center only; saved weights and processing status are locked." : "The two weights must add up to the actual collected weight for every category. The request becomes COMPLETED only when every category is marked PROCESSED."}</p>
+              <button type="submit" disabled={saving || centers.length === 0} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving recycling details..." : selectedRequest.status === "COMPLETED" ? "Update recycling center" : "Save recycling records"}</button>
             </form>
           </section> : null}
         </div>}
