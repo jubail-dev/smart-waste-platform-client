@@ -31,6 +31,7 @@ export default function LoginPage() {
         setError("Your account role could not be verified.");
         return;
       }
+      notify("success", "Welcome back!", "You have signed in to your EcoCycle account.");
       router.replace("/");
       router.refresh();
     } catch {
