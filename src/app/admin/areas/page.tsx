@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/components/ui/toast-provider";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type CollectionArea = {
@@ -139,9 +141,7 @@ export default function AdminAreasPage() {
   };
 
   const deleteArea = async (area: CollectionArea) => {
-    const confirmed = window.confirm(
-      `Delete "${area.areaName}"? If this area is already used in collection requests, the server will deactivate it instead.`
-    );
+    const confirmed = await confirmAction(`Delete "${area.areaName}"? If this area is already used in collection requests, the server will deactivate it instead.`, { title: "Delete collection area", confirmLabel: "Continue", danger: true });
     if (!confirmed) return;
     setError("");
     setNotice("");
