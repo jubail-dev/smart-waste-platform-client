@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/components/ui/toast-provider";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type WasteCategory = {
@@ -221,7 +223,7 @@ export default function AdminCategoriesPage() {
   };
 
   const deleteCategory = async (category: WasteCategory) => {
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       `Delete "${category.name}"? If this category is already used in collection requests, the server will deactivate it instead.`
     );
     if (!confirmed) return;
