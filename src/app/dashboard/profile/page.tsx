@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import Link from "next/link";
 import type { ChangeEvent, FormEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -36,7 +38,9 @@ export default function CustomerProfilePage() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Profile update failed", error); }, [error]);
   const [success, setSuccess] = useState("");
+  useEffect(() => { if (success) notify("success", "Profile updated", success); }, [success]);
 
   const getToken = useCallback(async () => {
     const response = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
