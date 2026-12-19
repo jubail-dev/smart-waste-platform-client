@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth-client";
@@ -201,6 +203,7 @@ export default function AdminDashboardPage() {
   const [dashboard, setDashboard] = useState(emptyDashboard);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
 
   useEffect(() => {
     let active = true;
