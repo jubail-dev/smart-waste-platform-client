@@ -25,11 +25,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  // TEMPORARY: Set ECOCYCLE_TEST_GLOBAL_ERROR=true at runtime to test global-error.tsx.
-  if (process.env.ECOCYCLE_TEST_GLOBAL_ERROR === "true") {
-    throw new Error("Temporary EcoCycle global error boundary test.");
-  }
-
   return (
     <html
       lang="en"
