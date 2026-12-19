@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -53,6 +55,7 @@ export default function OperatorRequestsPage() {
   const [pagination, setPagination] = useState(initialPagination);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Could not load requests", error); }, [error]);
   const [reloadVersion, setReloadVersion] = useState(0);
 
   useEffect(() => {
