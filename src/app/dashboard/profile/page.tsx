@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent } from "react";
-import { useCallback, useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type CustomerProfile = {
   id: string;
@@ -33,6 +33,8 @@ export default function CustomerProfilePage() {
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -64,6 +66,61 @@ export default function CustomerProfilePage() {
   }, [getToken]);
 
   useEffect(() => { void loadProfile(); }, [loadProfile]);
+
+  const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/bmp",
+      "image/x-ms-bmp",
+      "image/tiff",
+      "image/avif",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please choose a JPG, PNG, WebP, GIF, BMP, TIFF, or AVIF image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size must not exceed 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      setUploadingImage(true);
+      setError("");
+      setSuccess("");
+      const token = await getToken();
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await fetch("http://localhost:5000/api/uploads/profile-image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success || !result.data?.image) {
+        throw new Error(result.message || "Unable to upload your profile image.");
+      }
+
+      setProfile((current) => current ? { ...current, image: result.data.image } : current);
+      setSuccess("Your profile picture has been updated successfully.");
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Something went wrong while uploading.");
+    } finally {
+      setUploadingImage(false);
+      event.target.value = "";
+    }
+  };
 
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -131,6 +188,24 @@ export default function CustomerProfilePage() {
                 {getInitials(profile.name)}
               </div>
             )}
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              disabled={uploadingImage}
+              className="hidden"
+              aria-label="Choose profile picture"
+            />
+            <button
+              type="button"
+              onClick={() => imageInputRef.current?.click()}
+              disabled={uploadingImage}
+              className="mt-4 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {uploadingImage ? "Uploading Image..." : profile.image ? "Change Profile Picture" : "Upload Profile Picture"}
+            </button>
+            <p className="mt-2 text-xs text-slate-400">JPG, PNG, WebP, GIF, BMP, TIFF or AVIF · Maximum 5 MB</p>
             <h2 className="mt-4 text-xl font-bold text-slate-900">{profile.name || "Customer"}</h2>
             <p className="mt-1 break-all text-sm text-slate-500">{profile.email}</p>
             <span className="mt-4 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Customer Account</span>
