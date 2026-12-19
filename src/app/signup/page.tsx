@@ -2,7 +2,7 @@
 
 import { notify } from "@/components/ui/toast-provider";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
