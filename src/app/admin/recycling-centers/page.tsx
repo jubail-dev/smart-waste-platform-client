@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/components/ui/toast-provider";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type RecyclingCenter = {
@@ -129,7 +131,7 @@ export default function AdminRecyclingCentersPage() {
   };
 
   const deleteCenter = async (center: RecyclingCenter) => {
-    if (!window.confirm(`Delete "${center.centerName}"? Centers already used in recycling records will be deactivated instead.`)) return;
+    if (!(await confirmAction(`Delete "${center.centerName}"? Centers already used in recycling records will be deactivated instead.`, { title: "Remove recycling center", confirmLabel: "Continue", danger: true }))) return;
     setError("");
     setNotice("");
     try {
