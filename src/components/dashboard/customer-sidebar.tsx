@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/lib/auth-client";
+import { notify } from "@/components/ui/toast-provider";
 
 const navigationItems = [
   {
@@ -54,10 +55,12 @@ export default function CustomerSidebar() {
     try {
       setIsLoggingOut(true);
       await signOut();
+      notify("success", "Signed out successfully", "You have safely signed out of your customer account.");
       router.push("/login");
       router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
+      notify("error", "Sign-out failed", "We could not end your session. Please try again.");
       setIsLoggingOut(false);
     }
   };
