@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -37,6 +39,7 @@ export default function CustomerRequestDetailsPage() {
   const [request, setRequest] = useState<CollectionRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
