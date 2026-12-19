@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 type ToastType = "success" | "error" | "warning" | "info";
 type ToastItem = { id: number; type: ToastType; title: string; description?: string };
@@ -31,7 +31,7 @@ export function confirmAction(message: string, options?: Partial<ConfirmRequest>
   });
 }
 
-export default function ToastProvider({ children }: { children: React.ReactNode }) {
+export default function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [confirmation, setConfirmation] = useState<ConfirmRequest | null>(null);
   const [resolveConfirmation, setResolveConfirmation] = useState<((value: boolean) => void) | null>(null);
