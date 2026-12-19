@@ -177,8 +177,8 @@ export default function AdminCategoriesPage() {
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Could not save the category.");
       }
-      setNotice(editingId ? "Category updated successfully." : "Category created successfully.");
       resetForm();
+      setNotice(editingId ? "Category updated successfully." : "Category created successfully.");
       await loadCategories();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Something went wrong.");
