@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/components/ui/toast-provider";
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -81,10 +82,19 @@ export default function PublicHeader() {
   }, [profileOpen]);
 
   const handleLogout = async () => {
-    await authClient.signOut();
-    closeMenus();
-    router.replace("/");
-    router.refresh();
+    try {
+      const result = await authClient.signOut();
+      if (result.error) {
+        notify("error", "Sign-out failed", result.error.message || "We could not end your session. Please try again.");
+        return;
+      }
+      closeMenus();
+      notify("success", "Signed out successfully", "You have safely signed out of your EcoCycle account.");
+      router.replace("/");
+      router.refresh();
+    } catch {
+      notify("error", "Sign-out failed", "Something went wrong while signing you out. Please try again.");
+    }
   };
 
   return (
