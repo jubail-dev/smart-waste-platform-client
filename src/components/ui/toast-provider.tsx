@@ -73,7 +73,7 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
   return (
     <>
       {children}
-      <div aria-live="polite" aria-relevant="additions" className="pointer-events-none fixed right-4 top-4 z-[120] flex w-[min( calc(100vw-2rem), 390px)] flex-col gap-3">
+      <div aria-live="polite" aria-relevant="additions" className="pointer-events-none fixed right-4 top-4 z-[120] flex w-[min(100vw-2rem,390px)] flex-col gap-3">
         {toasts.map((toast) => {
           const styles = {
             success: "border-emerald-200 bg-white text-emerald-950",
