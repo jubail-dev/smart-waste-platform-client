@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -49,7 +51,9 @@ export default function RequestPickupPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Request could not be completed", error); }, [error]);
   const [success, setSuccess] = useState("");
+  useEffect(() => { if (success) notify("success", "Pickup request submitted", `Request number: ${success}`); }, [success]);
 
   const today = new Date();
   const minDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
