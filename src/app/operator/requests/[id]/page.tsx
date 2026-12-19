@@ -58,6 +58,14 @@ export default function OperatorRequestDetailsPage() {
   const [feeMessage, setFeeMessage] = useState("");
   const [feeError, setFeeError] = useState("");
 
+  useEffect(() => { if (error) notify("error", "Request could not be loaded", error); }, [error]);
+  useEffect(() => { if (scheduleMessage) notify("success", "Pickup schedule updated", scheduleMessage); }, [scheduleMessage]);
+  useEffect(() => { if (scheduleError) notify("error", "Schedule update failed", scheduleError); }, [scheduleError]);
+  useEffect(() => { if (collectionMessage) notify("success", "Collection saved", collectionMessage); }, [collectionMessage]);
+  useEffect(() => { if (collectionError) notify("error", "Collection update failed", collectionError); }, [collectionError]);
+  useEffect(() => { if (feeMessage) notify("success", "Final fee updated", feeMessage); }, [feeMessage]);
+  useEffect(() => { if (feeError) notify("error", "Fee update failed", feeError); }, [feeError]);
+
   useEffect(() => {
     let active = true;
     const load = async () => {
