@@ -1,6 +1,6 @@
 "use client";
 
-import { confirmAction } from "@/components/ui/toast-provider";
+import { confirmAction, notify } from "@/components/ui/toast-provider";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -62,6 +62,9 @@ export default function AdminRequestsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => { if (notice) notify("success", "Changes saved", notice); }, [notice]);
+  useEffect(() => { if (error) notify("error", "Action failed", error); }, [error]);
   const [selected, setSelected] = useState<CollectionRequest | null>(null);
   const [operatorId, setOperatorId] = useState("");
   const [rejectReason, setRejectReason] = useState("");
