@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { notify } from "@/components/ui/toast-provider";
+import NotificationBell from "@/components/dashboard/notification-bell";
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -141,6 +142,7 @@ export default function PublicHeader() {
             <span className="h-11 w-36 animate-pulse rounded-full bg-emerald-100/80" />
           ) : user ? (
             <>
+              <NotificationBell />
               <Link
                 href={dashboardPath}
                 className="group inline-flex items-center gap-2.5 rounded-full border border-emerald-700/20 bg-gradient-to-r from-emerald-800 to-emerald-700 px-5 py-3 text-[13px] font-bold text-white shadow-lg shadow-emerald-900/15 transition duration-200 hover:-translate-y-0.5 hover:from-emerald-900 hover:to-emerald-800 hover:shadow-emerald-900/25"
@@ -267,6 +269,10 @@ export default function PublicHeader() {
                     <span className="block truncate text-sm font-extrabold text-slate-800">{user.name || "My account"}</span>
                     <span className="mt-0.5 block text-xs font-semibold text-emerald-700">{getRoleLabel(user.role)}</span>
                   </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-900/10 bg-white px-3 py-2">
+                  <span className="text-xs font-semibold text-slate-600">Notifications</span>
+                  <NotificationBell />
                 </div>
                 <Link href={dashboardPath} onClick={closeMenus} className="mt-2 rounded-xl bg-emerald-800 px-4 py-3 text-center text-sm font-bold text-white shadow-md shadow-emerald-900/10">
                   Go to dashboard
