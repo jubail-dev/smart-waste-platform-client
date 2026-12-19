@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -34,6 +36,7 @@ export default function WasteAssistantPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "EcoMate could not respond", error); }, [error]);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
