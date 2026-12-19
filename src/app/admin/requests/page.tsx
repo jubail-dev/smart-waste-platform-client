@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/components/ui/toast-provider";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type RequestStatus =
@@ -109,7 +111,7 @@ export default function AdminRequestsPage() {
       setError("Please select an active operator first.");
       return;
     }
-    const confirmed = window.confirm(action === "reject"
+    const confirmed = await confirmAction(action === "reject"
       ? `Reject request ${request.requestNumber}?`
       : `${action === "approve" ? "Approve and assign" : "Reassign"} request ${request.requestNumber}?`);
     if (!confirmed) return;
