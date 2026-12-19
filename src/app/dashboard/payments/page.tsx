@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -38,6 +40,7 @@ export default function CustomerPaymentHistoryPage() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
 
   useEffect(() => {
     const loadPayments = async () => {
