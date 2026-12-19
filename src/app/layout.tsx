@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import PublicSiteShell from "@/components/public-site/public-site-shell";
 import ToastProvider from "@/components/ui/toast-provider";
@@ -30,7 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ToastProvider><PublicSiteShell>{children}</PublicSiteShell></ToastProvider>
+        <ToastProvider>
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <PublicSiteShell>{children}</PublicSiteShell>
+          </Suspense>
+        </ToastProvider>
       </body>
     </html>
   );
