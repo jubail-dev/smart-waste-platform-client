@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import Link from "next/link";
@@ -21,6 +23,7 @@ export default function SignupPage() {
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Account creation failed", error); }, [error]);
   const [imageWarning, setImageWarning] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
