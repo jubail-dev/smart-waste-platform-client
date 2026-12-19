@@ -1,6 +1,6 @@
 "use client";
 
-import { confirmAction } from "@/components/ui/toast-provider";
+import { confirmAction, notify } from "@/components/ui/toast-provider";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
@@ -32,6 +32,9 @@ export default function AdminOperatorsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => { if (notice) notify("success", "Changes saved", notice); }, [notice]);
+  useEffect(() => { if (error) notify("error", "Action failed", error); }, [error]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
 
