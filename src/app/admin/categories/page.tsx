@@ -41,9 +41,10 @@ export default function AdminCategoriesPage() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [noticeTitle, setNoticeTitle] = useState("Success");
 
-  useEffect(() => { if (notice) notify("success", "Changes saved", notice); }, [notice]);
-  useEffect(() => { if (error) notify("error", "Action failed", error); }, [error]);
+  useEffect(() => { if (notice) notify("success", noticeTitle, notice); }, [notice, noticeTitle]);
+  useEffect(() => { if (error) notify("error", "Category action failed", error); }, [error]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
 
@@ -145,6 +146,7 @@ export default function AdminCategoriesPage() {
     setForm(emptyForm);
     setEditingId(null);
     setNotice("");
+    setNoticeTitle("Success");
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -177,8 +179,10 @@ export default function AdminCategoriesPage() {
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Could not save the category.");
       }
+      const wasEditing = Boolean(editingId);
       resetForm();
-      setNotice(editingId ? "Category updated successfully." : "Category created successfully.");
+      setNoticeTitle(wasEditing ? "Category updated" : "Category created");
+      setNotice(wasEditing ? "The waste category details have been updated." : "A new waste category has been created.");
       await loadCategories();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Something went wrong.");
@@ -218,6 +222,7 @@ export default function AdminCategoriesPage() {
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Could not update category status.");
       }
+      setNoticeTitle(!category.isActive ? "Category activated" : "Category deactivated");
       setNotice(`${category.name} is now ${!category.isActive ? "active" : "inactive"}.`);
       await loadCategories();
     } catch (statusError) {
@@ -227,7 +232,8 @@ export default function AdminCategoriesPage() {
 
   const deleteCategory = async (category: WasteCategory) => {
     const confirmed = await confirmAction(
-      `Delete "${category.name}"? If this category is already used in collection requests, the server will deactivate it instead.`
+      `Delete "${category.name}"? If this category is already used in collection requests, the server will deactivate it instead.`,
+      { title: "Delete waste category?", confirmLabel: "Delete category", cancelLabel: "Keep category", danger: true }
     );
     if (!confirmed) return;
 
@@ -243,7 +249,8 @@ export default function AdminCategoriesPage() {
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Could not delete category.");
       }
-      setNotice(result.message || "Category action completed.");
+      setNoticeTitle("Category removal complete");
+      setNotice(result.message || `"${category.name}" was removed successfully.`);
       await loadCategories();
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : "Something went wrong.");
