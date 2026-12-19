@@ -37,6 +37,11 @@ const navigationItems = [
     href: "/dashboard/profile",
     icon: "♙",
   },
+  {
+    label: "Security Settings",
+    href: "/dashboard/security",
+    icon: "🔒",
+  },
 ];
 
 export default function CustomerSidebar() {
