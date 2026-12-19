@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -53,7 +55,9 @@ export default function OperatorRecyclingPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Recycling update failed", error); }, [error]);
   const [message, setMessage] = useState("");
+  useEffect(() => { if (message) notify("success", "Recycling details saved", message); }, [message]);
 
   const getToken = async () => {
     const response = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
