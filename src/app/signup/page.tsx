@@ -84,12 +84,14 @@ export default function SignupPage() {
           const uploadResult = await uploadResponse.json();
           if (!uploadResponse.ok || !uploadResult.success) throw new Error(uploadResult.message || "Profile image upload failed.");
         } catch {
+          notify("warning", "Account created", "Your account is ready, but the profile picture could not be uploaded. You can add it later from My Profile.");
           setImageWarning("Your account was created successfully, but the profile picture could not be uploaded. You can add it later from My Profile.");
           setSignupComplete(true);
           return;
         }
       }
 
+      notify("success", "Account created successfully", "Welcome to EcoCycle! Your account is ready.");
       router.replace("/");
       router.refresh();
     } catch {
