@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -60,6 +62,7 @@ export default function AdminRecyclingRecordsPage() {
   const [status, setStatus] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
 
   const getToken = useCallback(async () => {
     const response = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
