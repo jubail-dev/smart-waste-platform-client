@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +13,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Sign in failed", error); }, [error]);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
