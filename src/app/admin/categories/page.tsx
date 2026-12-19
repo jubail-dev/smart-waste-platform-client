@@ -86,8 +86,19 @@ export default function AdminCategoriesPage() {
   const handleImageUpload = async (file?: File) => {
     if (!file) return;
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Please choose a JPG, PNG, or WebP image.");
+    const supportedImageTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/bmp",
+      "image/x-ms-bmp",
+      "image/tiff",
+      "image/avif",
+    ];
+
+    if (!supportedImageTypes.includes(file.type)) {
+      setError("Supported formats: JPG, PNG, WebP, GIF, BMP, TIFF and AVIF.");
       return;
     }
 
@@ -312,7 +323,7 @@ export default function AdminCategoriesPage() {
                 <span className="mb-2 block text-sm font-semibold text-slate-700">Category Image</span>
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/*"
                   disabled={uploadingImage || saving}
                   onChange={(event) => {
                     void handleImageUpload(event.target.files?.[0]);
@@ -320,7 +331,7 @@ export default function AdminCategoriesPage() {
                   }}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 disabled:opacity-60"
                 />
-                <span className="mt-1 block text-xs text-slate-500">JPG, PNG, or WebP. Maximum file size: 5 MB. {uploadingImage ? "Uploading image..." : "Choose an image to upload it securely to Cloudinary."}</span>
+                <span className="mt-1 block text-xs text-slate-500">JPG, PNG, WebP, GIF, BMP, TIFF, or AVIF. Maximum file size: 5 MB. {uploadingImage ? "Uploading image..." : "Choose an image to upload it securely to Cloudinary."}</span>
               </label>
             </div>
             <label className="flex items-center gap-3 md:col-span-2">
