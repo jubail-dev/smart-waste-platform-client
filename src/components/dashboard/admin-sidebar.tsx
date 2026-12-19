@@ -14,6 +14,7 @@ const navigationItems = [
   { label: "Collection Requests", href: "/admin/requests", icon: "▤" },
   { label: "Recycling Records", href: "/admin/recycling", icon: "↻" },
   { label: "Payments", href: "/admin/payments", icon: "৳" },
+  { label: "Security Settings", href: "/admin/security", icon: "🔒" },
 ];
 
 export default function AdminSidebar() {
