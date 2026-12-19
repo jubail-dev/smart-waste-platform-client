@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/lib/auth-client";
+import { notify } from "@/components/ui/toast-provider";
 
 const navigationItems = [
   { label: "Dashboard", href: "/operator/dashboard", icon: "▦" },
@@ -22,10 +23,12 @@ export default function OperatorSidebar() {
     try {
       setIsLoggingOut(true);
       await signOut();
+      notify("success", "Signed out successfully", "Your operator session has ended securely.");
       router.replace("/login");
       router.refresh();
     } catch (error) {
       console.error("Operator logout failed:", error);
+      notify("error", "Sign-out failed", "We could not end your operator session. Please try again.");
       setIsLoggingOut(false);
     }
   };
