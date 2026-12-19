@@ -36,6 +36,7 @@ export default function AdminCategoriesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
@@ -82,6 +83,48 @@ export default function AdminCategoriesPage() {
     setForm((current) => ({ ...current, [key]: value }));
   };
 
+  const handleImageUpload = async (file?: File) => {
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please choose a JPG, PNG, or WebP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size must be 5 MB or less.");
+      return;
+    }
+
+    setUploadingImage(true);
+    setError("");
+    setNotice("");
+
+    try {
+      const token = await getToken();
+      const body = new FormData();
+      body.append("image", file);
+
+      const response = await fetch("http://localhost:5000/api/uploads/category-image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.data?.image) {
+        throw new Error(result.message || "Could not upload the category image.");
+      }
+
+      updateField("image", result.data.image);
+      setNotice("Image uploaded successfully. Save the category to apply the change.");
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Image upload failed.");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const resetForm = () => {
     setForm(emptyForm);
     setEditingId(null);
@@ -90,6 +133,10 @@ export default function AdminCategoriesPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!form.image.trim()) {
+      setError("Please upload a category image before saving.");
+      return;
+    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -260,11 +307,22 @@ export default function AdminCategoriesPage() {
               <span className="mb-2 block text-sm font-semibold text-slate-700">Description</span>
               <textarea required rows={3} maxLength={500} value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="Describe this type of waste..." className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
             </label>
-            <label className="block md:col-span-2">
-              <span className="mb-2 block text-sm font-semibold text-slate-700">Category Image URL</span>
-              <input required type="url" value={form.image} onChange={(event) => updateField("image", event.target.value)} placeholder="https://example.com/category-image.jpg" className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
-              <span className="mt-1 block text-xs text-slate-500">Provide a publicly accessible image URL. Direct image upload is not connected yet.</span>
-            </label>
+            <div className="md:col-span-2">
+              <label className="block">
+                <span className="mb-2 block text-sm font-semibold text-slate-700">Category Image</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={uploadingImage || saving}
+                  onChange={(event) => {
+                    void handleImageUpload(event.target.files?.[0]);
+                    event.currentTarget.value = "";
+                  }}
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 disabled:opacity-60"
+                />
+                <span className="mt-1 block text-xs text-slate-500">JPG, PNG, or WebP. Maximum file size: 5 MB. {uploadingImage ? "Uploading image..." : "Choose an image to upload it securely to Cloudinary."}</span>
+              </label>
+            </div>
             <label className="flex items-center gap-3 md:col-span-2">
               <input type="checkbox" checked={form.isActive} onChange={(event) => updateField("isActive", event.target.checked)} className="h-4 w-4 accent-emerald-600" />
               <span className="text-sm font-medium text-slate-700">Make this category active and available to customers</span>
@@ -277,7 +335,7 @@ export default function AdminCategoriesPage() {
               </div>
             )}
             <div className="flex flex-wrap gap-3 md:col-span-2">
-              <button disabled={saving} type="submit" className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+              <button disabled={saving || uploadingImage} type="submit" className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
                 {saving ? "Saving..." : editingId ? "Save Changes" : "Create Category"}
               </button>
               <button type="button" onClick={resetForm} className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
