@@ -227,15 +227,18 @@ export default function PublicHeader() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-900/10 bg-white/75 text-xl text-emerald-900 shadow-sm transition hover:bg-white lg:hidden"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? "×" : "☰"}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          {user && !isPending ? <NotificationBell /> : null}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-900/10 bg-white/75 text-xl text-emerald-900 shadow-sm transition hover:bg-white"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? "×" : "☰"}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -269,10 +272,6 @@ export default function PublicHeader() {
                     <span className="block truncate text-sm font-extrabold text-slate-800">{user.name || "My account"}</span>
                     <span className="mt-0.5 block text-xs font-semibold text-emerald-700">{getRoleLabel(user.role)}</span>
                   </span>
-                </div>
-                <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-900/10 bg-white px-3 py-2">
-                  <span className="text-xs font-semibold text-slate-600">Notifications</span>
-                  <NotificationBell />
                 </div>
                 <Link href={dashboardPath} onClick={closeMenus} className="mt-2 rounded-xl bg-emerald-800 px-4 py-3 text-center text-sm font-bold text-white shadow-md shadow-emerald-900/10">
                   Go to dashboard
