@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import PublicSiteShell from "@/components/public-site/public-site-shell";
@@ -25,10 +24,8 @@ export const metadata: Metadata = {
     "Request waste collection, follow your pickup and discover more responsible recycling with EcoCycle.",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // TEMPORARY: Used only to verify the root-level global error boundary.
-  await connection();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  // TEMPORARY: Set ECOCYCLE_TEST_GLOBAL_ERROR=true at runtime to test global-error.tsx.
   if (process.env.ECOCYCLE_TEST_GLOBAL_ERROR === "true") {
     throw new Error("Temporary EcoCycle global error boundary test.");
   }
