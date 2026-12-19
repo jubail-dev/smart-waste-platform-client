@@ -55,10 +55,18 @@ export default function RequestPickupPage() {
   const [success, setSuccess] = useState("");
   useEffect(() => { if (success) notify("success", "Pickup request submitted", `Request number: ${success}`); }, [success]);
 
-  const today = new Date();
-  const minDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
+  const [minDate, setMinDate] = useState("");
+
+  useEffect(() => {
+    const today = new Date();
+    const localDate = new Date(
+      today.getTime() - today.getTimezoneOffset() * 60000
+    )
+      .toISOString()
+      .slice(0, 10);
+
+    setMinDate(localDate);
+  }, []);
 
   useEffect(() => {
     const loadOptions = async () => {
