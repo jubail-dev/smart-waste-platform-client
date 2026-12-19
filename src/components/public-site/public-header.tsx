@@ -13,7 +13,7 @@ const navigation = [
   { label: "Categories", href: "/waste-categories" },
 ];
 
-function getDashboardPath(role?: string) {
+function getDashboardPath(role?: string | null) {
   switch (role?.toUpperCase()) {
     case "ADMIN":
       return "/admin/dashboard";
@@ -26,7 +26,7 @@ function getDashboardPath(role?: string) {
   }
 }
 
-function getRoleLabel(role?: string) {
+function getRoleLabel(role?: string | null) {
   switch (role?.toUpperCase()) {
     case "ADMIN":
       return "Administrator";
