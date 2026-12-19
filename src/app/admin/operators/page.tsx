@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/components/ui/toast-provider";
+
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 type Operator = {
@@ -114,7 +116,7 @@ export default function AdminOperatorsPage() {
   };
 
   const deactivateOperator = async (operator: Operator) => {
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       `Deactivate ${operator.name}'s account? The account history will be preserved, but the operator will no longer be able to use protected services.`
     );
     if (!confirmed) return;
