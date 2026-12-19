@@ -2,7 +2,7 @@
 
 import { notify } from "@/components/ui/toast-provider";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
