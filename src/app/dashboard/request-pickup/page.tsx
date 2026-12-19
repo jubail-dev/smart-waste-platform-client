@@ -50,6 +50,7 @@ export default function RequestPickupPage() {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingImageFor, setUploadingImageFor] = useState<string | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { if (error) notify("error", "Request could not be completed", error); }, [error]);
   const [success, setSuccess] = useState("");
@@ -122,6 +123,66 @@ export default function RequestPickupPage() {
     setItems((current) => current.map((item) =>
       item.category === categoryId ? { ...item, [field]: value } : item
     ));
+  };
+
+  const uploadWasteImage = async (categoryId: string, file: File, input: HTMLInputElement) => {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/bmp",
+      "image/x-ms-bmp",
+      "image/tiff",
+      "image/avif",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please choose a JPG, PNG, WebP, GIF, BMP, TIFF, or AVIF image.");
+      input.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Waste image size must not exceed 5 MB.");
+      input.value = "";
+      return;
+    }
+
+    setUploadingImageFor(categoryId);
+    setError("");
+
+    try {
+      const tokenResponse = await fetch("/api/auth/token", { credentials: "include" });
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok || !tokenData.token) {
+        throw new Error("Your session has expired. Please sign in again.");
+      }
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await fetch("http://localhost:5000/api/uploads/waste-image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tokenData.token}` },
+        body: formData,
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.data?.image) {
+        throw new Error(result.message || "Unable to upload the waste image.");
+      }
+
+      updateItem(categoryId, "wasteImage", result.data.image);
+      notify("success", "Waste image uploaded", "The image is securely saved to Cloudinary.");
+    } catch (uploadError) {
+      const message = uploadError instanceof Error ? uploadError.message : "Waste image upload failed.";
+      setError(message);
+    } finally {
+      setUploadingImageFor(null);
+      input.value = "";
+    }
   };
 
   const toggleCategory = (categoryId: string) => {
@@ -301,7 +362,34 @@ export default function RequestPickupPage() {
                   <input type="number" min="0.01" step="0.01" required value={item.estimatedWeightKg} onChange={(event) => updateItem(item.category, "estimatedWeightKg", event.target.value)} className="mt-1 w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="e.g. 5" />
                   <label className="mt-4 block text-sm font-medium text-gray-700">Description (optional)</label>
                   <textarea maxLength={500} rows={2} value={item.description} onChange={(event) => updateItem(item.category, "description", event.target.value)} className="mt-1 w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500" placeholder="Describe the waste..." />
-                  <label className="mt-4 block text-sm font-medium text-gray-700">Waste image URL (optional)</label>
+                  <label className="mt-4 block text-sm font-medium text-gray-700">Upload waste image (optional)</label>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/x-ms-bmp,image/tiff,image/avif"
+                    disabled={uploadingImageFor === item.category}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void uploadWasteImage(item.category, file, event.target);
+                    }}
+                    className="mt-1 block w-full cursor-pointer rounded-xl border border-gray-300 bg-white text-sm text-gray-700 file:mr-4 file:border-0 file:bg-emerald-50 file:px-4 file:py-3 file:font-semibold file:text-emerald-800 hover:file:bg-emerald-100 disabled:opacity-60"
+                  />
+                  <p className="mt-1 text-xs text-gray-500">
+                    JPG, PNG, WebP, GIF, BMP, TIFF or AVIF · Maximum 5 MB.
+                    {uploadingImageFor === item.category ? " Uploading to Cloudinary..." : ""}
+                  </p>
+                  {item.wasteImage && (
+                    <div className="mt-3 flex items-center gap-3 rounded-xl bg-emerald-50 p-3">
+                      <img src={item.wasteImage} alt={`Uploaded ${category.name} waste`} className="h-16 w-16 rounded-lg border border-emerald-100 object-cover" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-emerald-800">Waste image attached</p>
+                        <p className="truncate text-xs text-emerald-700">Cloudinary image URL saved to this request.</p>
+                      </div>
+                      <button type="button" onClick={() => updateItem(item.category, "wasteImage", "")} className="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-white">
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                  <label className="mt-4 block text-sm font-medium text-gray-700">Or paste an image URL</label>
                   <input type="url" maxLength={1000} value={item.wasteImage} onChange={(event) => updateItem(item.category, "wasteImage", event.target.value)} className="mt-1 w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500" placeholder="https://..." />
                 </div>
               ))}
@@ -376,7 +464,7 @@ export default function RequestPickupPage() {
           {step < 4 ? (
             <button type="button" disabled={(step === 0 && categories.length === 0) || (step === 2 && areas.length === 0)} onClick={nextStep} className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">Continue</button>
           ) : (
-            <button type="submit" disabled={submitting} className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{submitting ? "Submitting..." : "Submit Pickup Request"}</button>
+            <button type="submit" disabled={submitting || uploadingImageFor !== null} className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{submitting ? "Submitting..." : uploadingImageFor !== null ? "Uploading image..." : "Submit Pickup Request"}</button>
           )}
         </div>
       </form>
