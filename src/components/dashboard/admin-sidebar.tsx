@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/lib/auth-client";
+import { notify } from "@/components/ui/toast-provider";
 
 const navigationItems = [
   { label: "Overview", href: "/admin/dashboard", icon: "▦" },
@@ -27,10 +28,12 @@ export default function AdminSidebar() {
     try {
       setIsLoggingOut(true);
       await signOut();
+      notify("success", "Signed out successfully", "Your admin session has ended securely.");
       router.replace("/login");
       router.refresh();
     } catch (error) {
       console.error("Admin logout failed:", error);
+      notify("error", "Sign-out failed", "We could not end your admin session. Please try again.");
       setIsLoggingOut(false);
     }
   };
