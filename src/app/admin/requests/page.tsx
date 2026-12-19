@@ -114,9 +114,16 @@ export default function AdminRequestsPage() {
       setError("Please select an active operator first.");
       return;
     }
-    const confirmed = await confirmAction(action === "reject"
-      ? `Reject request ${request.requestNumber}?`
-      : `${action === "approve" ? "Approve and assign" : "Reassign"} request ${request.requestNumber}?`);
+    const confirmed = await confirmAction(
+      action === "reject"
+        ? `Reject request ${request.requestNumber}?`
+        : `${action === "approve" ? "Approve and assign" : "Reassign"} request ${request.requestNumber}?`,
+      {
+        title: action === "reject" ? "Reject collection request" : action === "approve" ? "Approve collection request" : "Reassign collection request",
+        confirmLabel: action === "reject" ? "Reject request" : "Continue",
+        danger: action === "reject",
+      }
+    );
     if (!confirmed) return;
 
     try {
