@@ -57,6 +57,9 @@ export default function ChangePasswordForm() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  useEffect(() => { if (error) notify("error", "Password could not be changed", error); }, [error]);
+  useEffect(() => { if (success) notify("success", "Password changed", success); }, [success]);
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
