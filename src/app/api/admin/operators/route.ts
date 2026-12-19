@@ -187,7 +187,14 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const operatorId = ObjectId.isValid(id) ? new ObjectId(id) : id;
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid operator ID." },
+        { status: 400 }
+      );
+    }
+
+    const operatorId = new ObjectId(id);
     const result = await users().updateOne(
       { _id: operatorId, role: "OPERATOR" },
       { $set: { isActive, updatedAt: new Date() } }
@@ -234,7 +241,14 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const operatorId = ObjectId.isValid(id) ? new ObjectId(id) : id;
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid operator ID." },
+        { status: 400 }
+      );
+    }
+
+    const operatorId = new ObjectId(id);
     const result = await users().updateOne(
       { _id: operatorId, role: "OPERATOR" },
       { $set: { isActive: false, deletedAt: new Date(), updatedAt: new Date() } }
