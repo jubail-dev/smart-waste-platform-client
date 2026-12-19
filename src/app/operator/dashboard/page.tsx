@@ -1,5 +1,7 @@
 "use client";
 
+import { notify } from "@/components/ui/toast-provider";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -38,6 +40,7 @@ export default function OperatorDashboardPage() {
   const [data, setData] = useState<DashboardData>(empty);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
 
   useEffect(() => {
     let active = true;
