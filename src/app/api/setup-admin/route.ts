@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -58,7 +59,14 @@ export async function POST(request: Request) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const setupLocks = db.collection("system_settings");
+    const setupLocks = db.collection<{
+      _id: string;
+      status?: string;
+      targetEmail?: string;
+      createdAt?: Date;
+      completedAt?: Date;
+      adminUserId?: ObjectId;
+    }>("system_settings");
     const users = db.collection("user");
     const lockId = "initial-admin-setup";
 
