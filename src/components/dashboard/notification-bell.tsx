@@ -33,6 +33,22 @@ const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
 
+async function readJsonResponse<T>(response: Response): Promise<T> {
+  const responseText = await response.text();
+
+  try {
+    return JSON.parse(responseText) as T;
+  } catch {
+    if (response.status === 429) {
+      throw new Error("Too many requests. Please wait a moment, then try again.");
+    }
+
+    throw new Error(
+      `The server returned an unexpected response (HTTP ${response.status}). Please try again.`
+    );
+  }
+}
+
 function getRelativeTime(value: string) {
   const date = new Date(value);
   const elapsed = Date.now() - date.getTime();
@@ -63,6 +79,8 @@ export default function NotificationBell() {
   const [isMarkingAll, setIsMarkingAll] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState<NotificationItem | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const hasLoadedRef = useRef(false);
+  const isFetchingRef = useRef(false);
   const userId = session?.user?.id;
 
   const getToken = useCallback(async () => {
@@ -75,7 +93,7 @@ export default function NotificationBell() {
       throw new Error("Your session could not be verified. Please sign in again.");
     }
 
-    const result = (await response.json()) as { token?: string };
+    const result = await readJsonResponse<{ token?: string }>(response);
 
     if (!result.token) {
       throw new Error("A valid access token was not returned.");
@@ -85,8 +103,9 @@ export default function NotificationBell() {
   }, []);
 
   const loadNotifications = useCallback(async () => {
-    if (!userId) return;
+    if (!userId || isFetchingRef.current) return;
 
+    isFetchingRef.current = true;
     setIsLoading(true);
     setErrorMessage("");
 
@@ -100,7 +119,7 @@ export default function NotificationBell() {
         }
       );
 
-      const result = (await response.json()) as NotificationsResponse;
+      const result = await readJsonResponse<NotificationsResponse>(response);
 
       if (!response.ok || !result.success || !result.data) {
         throw new Error(result.message || "Notifications could not be loaded.");
@@ -108,6 +127,7 @@ export default function NotificationBell() {
 
       setNotifications(result.data.notifications);
       setUnreadCount(result.data.unreadCount);
+      hasLoadedRef.current = true;
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -115,16 +135,19 @@ export default function NotificationBell() {
           : "Something went wrong while loading notifications."
       );
     } finally {
+      isFetchingRef.current = false;
       setIsLoading(false);
     }
   }, [getToken, userId]);
 
   useEffect(() => {
     if (userId) {
+      hasLoadedRef.current = false;
       void loadNotifications();
       return;
     }
 
+    hasLoadedRef.current = false;
     setNotifications([]);
     setUnreadCount(0);
     setIsOpen(false);
@@ -172,7 +195,7 @@ export default function NotificationBell() {
         }
       );
 
-      const result = (await response.json()) as {
+      const result = (await readJsonResponse(response)) as {
         success: boolean;
         message?: string;
       };
@@ -209,7 +232,7 @@ export default function NotificationBell() {
         }
       );
 
-      const result = (await response.json()) as {
+      const result = (await readJsonResponse(response)) as {
         success: boolean;
         message?: string;
       };
@@ -239,7 +262,7 @@ export default function NotificationBell() {
         onClick={() => {
           const nextOpen = !isOpen;
           setIsOpen(nextOpen);
-          if (nextOpen) void loadNotifications();
+          if (nextOpen && !hasLoadedRef.current) void loadNotifications();
         }}
         aria-label={
           unreadCount > 0
