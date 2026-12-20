@@ -24,6 +24,12 @@ const getAdmin = async (request: Request) => {
 };
 
 const users = () => db.collection("user");
+const requests = () => db.collection("collectionrequests");
+
+const isValidOperatorId = (id: string) => ObjectId.isValid(id);
+
+const getOperatorRequests = (operatorId: string) =>
+  requests().find({ assignedOperator: operatorId });
 
 export async function GET(request: Request) {
   try {
@@ -34,6 +40,108 @@ export async function GET(request: Request) {
         { success: false, message: "Admin access is required." },
         { status: 403 }
       );
+    }
+
+    const url = new URL(request.url);
+    const operatorId = url.searchParams.get("id");
+
+    if (operatorId) {
+      if (!isValidOperatorId(operatorId)) {
+        return NextResponse.json(
+          { success: false, message: "Invalid operator ID." },
+          { status: 400 }
+        );
+      }
+
+      const operator = await users().findOne(
+        { _id: new ObjectId(operatorId), role: "OPERATOR" },
+        {
+          projection: {
+            name: 1,
+            email: 1,
+            phone: 1,
+            role: 1,
+            isActive: 1,
+            createdAt: 1,
+            updatedAt: 1,
+          },
+        }
+      );
+
+      if (!operator) {
+        return NextResponse.json(
+          { success: false, message: "Operator not found." },
+          { status: 404 }
+        );
+      }
+
+      const assignedRequests = await getOperatorRequests(operatorId)
+        .sort({ createdAt: -1 })
+        .toArray();
+
+      const completedCount = assignedRequests.filter((item) => item.status === "COMPLETED").length;
+      const inProgressCount = assignedRequests.filter((item) =>
+        ["APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID"].includes(item.status)
+      ).length;
+      const collectedWeight = assignedRequests.reduce(
+        (total, item) =>
+          total +
+          (Array.isArray(item.items)
+            ? item.items.reduce(
+                (itemTotal: number, wasteItem: { actualWeightKg?: number | null }) =>
+                  itemTotal + (Number(wasteItem.actualWeightKg) || 0),
+                0
+              )
+            : 0),
+        0
+      );
+
+      const categoryTotals = new Map<string, number>();
+      for (const assignedRequest of assignedRequests) {
+        for (const wasteItem of assignedRequest.items || []) {
+          const categoryName = String(wasteItem.categoryName || "Uncategorized");
+          const weight = Number(wasteItem.actualWeightKg) || 0;
+          categoryTotals.set(categoryName, (categoryTotals.get(categoryName) || 0) + weight);
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          operator: {
+            ...operator,
+            _id: String(operator._id),
+            isActive: operator.isActive !== false,
+          },
+          stats: {
+            totalAssigned: assignedRequests.length,
+            completed: completedCount,
+            inProgress: inProgressCount,
+            collectedWeightKg: Number(collectedWeight.toFixed(2)),
+          },
+          categoryPerformance: Array.from(categoryTotals.entries())
+            .map(([categoryName, weightKg]) => ({
+              categoryName,
+              weightKg: Number(weightKg.toFixed(2)),
+            }))
+            .sort((a, b) => b.weightKg - a.weightKg),
+          recentRequests: assignedRequests.slice(0, 8).map((item) => ({
+            _id: String(item._id),
+            requestNumber: item.requestNumber,
+            status: item.status,
+            areaName: item.areaName,
+            createdAt: item.createdAt,
+            updatedAt: item.updatedAt,
+            collectedWeightKg: Number(
+              (item.items || []).reduce(
+                (total: number, wasteItem: { actualWeightKg?: number | null }) =>
+                  total + (Number(wasteItem.actualWeightKg) || 0),
+                0
+              ).toFixed(2)
+            ),
+          })),
+        },
+      });
     }
 
     const operators = await users()
@@ -53,12 +161,21 @@ export async function GET(request: Request) {
       .sort({ createdAt: -1 })
       .toArray();
 
+    const requestCounts = await requests().aggregate([
+      { $match: { assignedOperator: { $in: operators.map((operator) => String(operator._id)) } } },
+      { $group: { _id: "$assignedOperator", count: { $sum: 1 } } },
+    ]).toArray();
+    const countByOperator = new Map(
+      requestCounts.map((entry) => [String(entry._id), Number(entry.count)])
+    );
+
     return NextResponse.json({
       success: true,
       data: operators.map((operator) => ({
         ...operator,
         _id: String(operator._id),
         isActive: operator.isActive !== false,
+        assignedRequestCount: countByOperator.get(String(operator._id)) || 0,
       })),
     });
   } catch (error) {
@@ -180,36 +297,93 @@ export async function PATCH(request: Request) {
     const body = await request.json();
     const { id, isActive } = body ?? {};
 
-    if (typeof id !== "string" || !id.trim() || typeof isActive !== "boolean") {
+    if (typeof id !== "string" || !id.trim() || !isValidOperatorId(id)) {
       return NextResponse.json(
-        { success: false, message: "A valid operator ID and active status are required." },
-        { status: 400 }
-      );
-    }
-
-    if (!ObjectId.isValid(id)) {
-      return NextResponse.json(
-        { success: false, message: "Invalid operator ID." },
+        { success: false, message: "A valid operator ID is required." },
         { status: 400 }
       );
     }
 
     const operatorId = new ObjectId(id);
-    const result = await users().updateOne(
-      { _id: operatorId, role: "OPERATOR" },
-      { $set: { isActive, updatedAt: new Date() } }
-    );
+    const operator = await users().findOne({ _id: operatorId, role: "OPERATOR" });
 
-    if (result.matchedCount !== 1) {
+    if (!operator) {
       return NextResponse.json(
         { success: false, message: "Operator not found." },
         { status: 404 }
       );
     }
 
+    const updates: Record<string, string | boolean | Date> = {
+      updatedAt: new Date(),
+    };
+
+    if (typeof isActive === "boolean") {
+      updates.isActive = isActive;
+    }
+
+    if (body.name !== undefined) {
+      if (typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 100) {
+        return NextResponse.json(
+          { success: false, message: "Name must contain 1–100 characters." },
+          { status: 400 }
+        );
+      }
+      updates.name = body.name.trim();
+    }
+
+    if (body.phone !== undefined) {
+      if (typeof body.phone !== "string" || !body.phone.trim() || body.phone.trim().length > 30) {
+        return NextResponse.json(
+          { success: false, message: "Phone number must contain 1–30 characters." },
+          { status: 400 }
+        );
+      }
+      updates.phone = body.phone.trim();
+    }
+
+    if (body.email !== undefined) {
+      if (
+        typeof body.email !== "string" ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())
+      ) {
+        return NextResponse.json(
+          { success: false, message: "Provide a valid email address." },
+          { status: 400 }
+        );
+      }
+
+      const normalizedEmail = body.email.trim().toLowerCase();
+      const existingEmail = await users().findOne({
+        email: normalizedEmail,
+        _id: { $ne: operatorId },
+      });
+
+      if (existingEmail) {
+        return NextResponse.json(
+          { success: false, message: "This email address is already in use." },
+          { status: 409 }
+        );
+      }
+
+      updates.email = normalizedEmail;
+      updates.emailVerified = false;
+    }
+
+    if (Object.keys(updates).length === 1) {
+      return NextResponse.json(
+        { success: false, message: "No operator changes were provided." },
+        { status: 400 }
+      );
+    }
+
+    await users().updateOne({ _id: operatorId, role: "OPERATOR" }, { $set: updates });
+
     return NextResponse.json({
       success: true,
-      message: isActive ? "Operator activated successfully." : "Operator deactivated successfully.",
+      message: typeof isActive === "boolean"
+        ? (isActive ? "Operator activated successfully." : "Operator deactivated successfully.")
+        : "Operator information updated successfully.",
     });
   } catch (error) {
     console.error("Update operator failed:", error);
@@ -234,36 +408,49 @@ export async function DELETE(request: Request) {
     const body = await request.json();
     const { id } = body ?? {};
 
-    if (typeof id !== "string" || !id.trim()) {
+    if (typeof id !== "string" || !id.trim() || !isValidOperatorId(id)) {
       return NextResponse.json(
         { success: false, message: "A valid operator ID is required." },
         { status: 400 }
       );
     }
 
-    if (!ObjectId.isValid(id)) {
-      return NextResponse.json(
-        { success: false, message: "Invalid operator ID." },
-        { status: 400 }
-      );
-    }
-
     const operatorId = new ObjectId(id);
-    const result = await users().updateOne(
-      { _id: operatorId, role: "OPERATOR" },
-      { $set: { isActive: false, deletedAt: new Date(), updatedAt: new Date() } }
-    );
+    const operator = await users().findOne({ _id: operatorId, role: "OPERATOR" });
 
-    if (result.matchedCount !== 1) {
+    if (!operator) {
       return NextResponse.json(
         { success: false, message: "Operator not found." },
         { status: 404 }
       );
     }
 
+    const assignedRequestCount = await getOperatorRequests(id).count();
+
+    if (assignedRequestCount > 0) {
+      await users().updateOne(
+        { _id: operatorId, role: "OPERATOR" },
+        { $set: { isActive: false, updatedAt: new Date() } }
+      );
+
+      return NextResponse.json({
+        success: true,
+        action: "DEACTIVATED",
+        message: "This operator has assigned collection records, so the account was deactivated instead of deleted. All history has been preserved.",
+      });
+    }
+
+    const userIdValues = [id, operatorId];
+    await Promise.all([
+      db.collection("session").deleteMany({ userId: { $in: userIdValues } }),
+      db.collection("account").deleteMany({ userId: { $in: userIdValues } }),
+    ]);
+    await users().deleteOne({ _id: operatorId, role: "OPERATOR" });
+
     return NextResponse.json({
       success: true,
-      message: "Operator account deactivated. The account history has been preserved.",
+      action: "DELETED",
+      message: "Unused operator account deleted successfully.",
     });
   } catch (error) {
     console.error("Delete operator failed:", error);
