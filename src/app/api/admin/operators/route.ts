@@ -144,7 +144,33 @@ export async function GET(request: Request) {
       });
     }
 
-    const operators = await users()
+    const page = Math.max(1, Number.parseInt(url.searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "10", 10) || 10));
+    const search = (url.searchParams.get("search") || "").trim().slice(0, 100);
+    const status = url.searchParams.get("status") || "ALL";
+    const requestedSortBy = url.searchParams.get("sortBy") || "createdAt";
+    const sortOrder = url.searchParams.get("sortOrder") === "asc" ? 1 : -1;
+    const allowedSortFields = ["name", "email", "createdAt"];
+
+    if (!["ALL", "ACTIVE", "INACTIVE"].includes(status)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid operator status filter." },
+        { status: 400 }
+      );
+    }
+
+    if (!allowedSortFields.includes(requestedSortBy)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid operator sort field." },
+        { status: 400 }
+      );
+    }
+
+    const filter: Record<string, unknown> = { role: "OPERATOR" };
+    if (status === "ACTIVE") filter.isActive = { $ne: false };
+    if (status === "INACTIVE") filter.isActive = false;
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\    const operators = await users()
       .find(
         { role: "OPERATOR" },
         {
@@ -177,6 +203,54 @@ export async function GET(request: Request) {
         isActive: operator.isActive !== false,
         assignedRequestCount: countByOperator.get(String(operator._id)) || 0,
       })),
+    });");
+      const searchRegex = new RegExp(escaped, "i");
+      filter.$or = [
+        { name: searchRegex },
+        { email: searchRegex },
+        { phone: searchRegex },
+      ];
+    }
+
+    const [total, activeTotal, inactiveTotal, operators] = await Promise.all([
+      users().countDocuments(filter),
+      users().countDocuments({ role: "OPERATOR", isActive: { $ne: false } }),
+      users().countDocuments({ role: "OPERATOR", isActive: false }),
+      users()
+        .find(filter, {
+          projection: {
+            name: 1,
+            email: 1,
+            phone: 1,
+            role: 1,
+            isActive: 1,
+            createdAt: 1,
+          },
+        })
+        .sort({ [requestedSortBy]: sortOrder, _id: sortOrder })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .toArray(),
+    ]);
+
+    const requestCounts = await requests().aggregate([
+      { $match: { assignedOperator: { $in: operators.map((operator) => String(operator._id)) } } },
+      { $group: { _id: "$assignedOperator", count: { $sum: 1 } } },
+    ]).toArray();
+    const countByOperator = new Map<string, number>(
+      requestCounts.map((entry) => [String(entry._id), Number(entry.count)] as [string, number])
+    );
+
+    return NextResponse.json({
+      success: true,
+      data: operators.map((operator) => ({
+        ...operator,
+        _id: String(operator._id),
+        isActive: operator.isActive !== false,
+        assignedRequestCount: countByOperator.get(String(operator._id)) || 0,
+      })),
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      summary: { total: activeTotal + inactiveTotal, active: activeTotal, inactive: inactiveTotal },
     });
   } catch (error) {
     console.error("Get operators failed:", error);
