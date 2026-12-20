@@ -27,7 +27,7 @@ function createId() {
 function shouldShowPickupAction(message: ChatMessage) {
   if (message.role !== "assistant") return false;
 
-  const mentionsRequestPage = /request\\s*pickup/i.test(message.content);
+  const mentionsRequestPage = /request\s*pickup/i.test(message.content);
   const explainsManualSubmission =
     /চ্যাট থেকে সরাসরি|ফর্মে লিখে|official request|request form|পেজে যাবেন/i.test(
       message.content
