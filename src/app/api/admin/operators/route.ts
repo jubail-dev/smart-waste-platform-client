@@ -366,8 +366,10 @@ export async function PATCH(request: Request) {
         );
       }
 
-      updates.email = normalizedEmail;
-      updates.emailVerified = false;
+      if (normalizedEmail !== String(operator.email || "").toLowerCase()) {
+        updates.email = normalizedEmail;
+        updates.emailVerified = false;
+      }
     }
 
     if (Object.keys(updates).length === 1) {
