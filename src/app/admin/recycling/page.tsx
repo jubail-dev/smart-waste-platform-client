@@ -60,6 +60,8 @@ export default function AdminRecyclingRecordsPage() {
   const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 10, total: 0, totalPages: 0 });
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
+  const [sortBy, setSortBy] = useState<"updatedAt" | "categoryName" | "actualWeightKg" | "status">("updatedAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
@@ -76,7 +78,7 @@ export default function AdminRecyclingRecordsPage() {
       setLoading(true);
       setError("");
       const token = await getToken();
-      const query = new URLSearchParams({ page: String(page), limit: "10", search, status });
+      const query = new URLSearchParams({ page: String(page), limit: "10", search, status, sortBy, sortOrder });
       const response = await fetch(`${API_URL}?${query}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
@@ -91,7 +93,7 @@ export default function AdminRecyclingRecordsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getToken, search, status]);
+  }, [getToken, search, status, sortBy, sortOrder]);
 
   useEffect(() => { void loadRecords(pagination.page); }, [loadRecords, pagination.page]);
 
@@ -119,11 +121,15 @@ export default function AdminRecyclingRecordsPage() {
         {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="grid gap-3 border-b border-slate-100 p-5 md:grid-cols-[1fr_220px]">
+          <div className="grid gap-3 border-b border-slate-100 p-5 md:grid-cols-[1fr_180px_190px_150px]">
             <input value={search} onChange={(event) => { setSearch(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} placeholder="Search request, category, center or notes..." className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" />
             <select value={status} onChange={(event) => { setStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500">
               <option value="ALL">All processing statuses</option><option value="PENDING">Pending</option><option value="PROCESSED">Processed</option>
             </select>
+            <select value={sortBy} onChange={(event) => { setSortBy(event.target.value as typeof sortBy); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" aria-label="Sort recycling records by">
+              <option value="updatedAt">Sort: Recently updated</option><option value="categoryName">Sort: Category</option><option value="actualWeightKg">Sort: Actual weight</option><option value="status">Sort: Processing status</option>
+            </select>
+            <button type="button" onClick={() => { setSortOrder((current) => current === "asc" ? "desc" : "asc"); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50" aria-label={sortOrder === "asc" ? "Sort ascending" : "Sort descending"}>{sortOrder === "asc" ? "Ascending ↑" : "Descending ↓"}</button>
           </div>
 
           {loading ? <div className="p-14 text-center text-sm text-slate-500">Loading recycling records...</div>
