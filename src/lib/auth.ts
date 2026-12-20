@@ -10,6 +10,49 @@ export const auth = betterAuth({
 
   secret: process.env.BETTER_AUTH_SECRET,
 
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          // Public registration creates Customers only. Notify active Admins
+          // after Better Auth has successfully saved the new user.
+          if (user.role !== "CUSTOMER") return;
+
+          try {
+            const admins = await db
+              .collection("user")
+              .find(
+                { role: "ADMIN", isActive: { $ne: false } },
+                { projection: { _id: 1 } }
+              )
+              .toArray();
+
+            if (admins.length === 0) return;
+
+            const now = new Date();
+            const notifications = admins.map((admin) => ({
+              recipient: String(admin._id),
+              recipientRole: "ADMIN",
+              title: "New customer registered",
+              message: `${user.name || "A new customer"} (${user.email}) has created an EcoCycle account.`,
+              type: "SYSTEM",
+              relatedRequest: null,
+              isRead: false,
+              readAt: null,
+              createdAt: now,
+              updatedAt: now,
+            }));
+
+            await db.collection("notifications").insertMany(notifications);
+          } catch (error) {
+            // Notification failure must never undo a successful signup.
+            console.error("New customer notification failed:", error);
+          }
+        },
+      },
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
   },
