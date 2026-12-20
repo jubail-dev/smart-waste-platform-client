@@ -28,6 +28,9 @@ type CollectionRequest = {
   additionalInstructions?: string;
   collectionNotes?: string;
   status: string;
+  statusHistory?: { status: string; changedAt: string; note?: string }[];
+  createdAt?: string;
+  updatedAt?: string;
   paymentStatus: string;
   estimatedFee: number;
   finalFee: number | null;
@@ -139,6 +142,57 @@ export default function CustomerRequestDetailsPage() {
           </div>
           <span className="rounded-full bg-amber-50 px-4 py-2 text-xs font-bold text-amber-700">{request.status.replaceAll("_", " ")}</span>
         </div>
+
+        <section className="mt-7 rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50/60 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Request journey</p>
+              <h2 className="mt-1 text-lg font-bold text-gray-900">Status Timeline</h2>
+              <p className="mt-1 text-sm text-gray-500">Track every recorded update to your collection request.</p>
+            </div>
+            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
+              {request.statusHistory?.length || 0} updates
+            </span>
+          </div>
+
+          {request.statusHistory?.length ? (
+            <ol className="mt-6 space-y-5">
+              {request.statusHistory.map((entry, index) => {
+                const isLatest = index === request.statusHistory!.length - 1;
+                return (
+                  <li key={`${entry.status}-${entry.changedAt}-${index}`} className="relative flex gap-4">
+                    {index !== request.statusHistory!.length - 1 ? (
+                      <span className="absolute left-[13px] top-8 h-[calc(100%+0.5rem)] w-px bg-emerald-200" aria-hidden="true" />
+                    ) : null}
+                    <span className={`relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${isLatest ? "bg-emerald-600 text-white ring-4 ring-emerald-100" : "border-2 border-emerald-300 bg-white text-emerald-700"}`}>
+                      {isLatest ? "✓" : <span className="h-2 w-2 rounded-full bg-current" />}
+                    </span>
+                    <div className="min-w-0 flex-1 pb-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-gray-900">{entry.status.replaceAll("_", " ")}</p>
+                        {isLatest ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Latest</span> : null}
+                      </div>
+                      <p className="mt-1 text-xs text-gray-500">
+                        {new Date(entry.changedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                      </p>
+                      {entry.note ? <p className="mt-1 text-sm text-gray-600">{entry.note}</p> : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <div className="mt-5 rounded-xl border border-dashed border-emerald-200 bg-white/80 p-4">
+              <p className="font-semibold text-gray-800">Request submitted</p>
+              <p className="mt-1 text-sm text-gray-500">
+                {request.createdAt ? new Date(request.createdAt).toLocaleString() : "Submission date unavailable"}
+              </p>
+              <p className="mt-3 text-sm text-gray-600">
+                Current status: <strong>{request.status.replaceAll("_", " ")}</strong>. Detailed history is available for status changes recorded from the timeline feature onward.
+              </p>
+            </div>
+          )}
+        </section>
 
         <div className="mt-8 grid gap-5 border-y border-gray-100 py-6 sm:grid-cols-2">
           <div><p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Collection Area</p><p className="mt-2 font-semibold text-gray-800">{request.areaName}</p></div>
