@@ -2,6 +2,7 @@ export interface PublicWasteCategory {
   _id: string;
   name: string;
   description: string;
+  acceptedWasteExamples?: string[];
   image: string;
   pricePerKg: number;
 }
