@@ -1,5 +1,7 @@
 "use client";
 
+import { apiUrl } from "@/lib/api";
+
 import { notify } from "@/components/ui/toast-provider";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -80,8 +82,8 @@ export default function RequestPickupPage() {
 
         const headers = { Authorization: `Bearer ${tokenData.token}` };
         const [categoryResponse, areaResponse] = await Promise.all([
-          fetch("http://localhost:5000/api/customer/waste-categories", { headers }),
-          fetch("http://localhost:5000/api/customer/collection-areas", { headers }),
+          fetch(apiUrl("/api/customer/waste-categories"), { headers }),
+          fetch(apiUrl("/api/customer/collection-areas"), { headers }),
         ]);
         const [categoryResult, areaResult] = await Promise.all([
           categoryResponse.json(),
@@ -163,7 +165,7 @@ export default function RequestPickupPage() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch("http://localhost:5000/api/uploads/waste-image", {
+      const response = await fetch(apiUrl("/api/uploads/waste-image"), {
         method: "POST",
         headers: { Authorization: `Bearer ${tokenData.token}` },
         body: formData,
@@ -243,7 +245,7 @@ export default function RequestPickupPage() {
         throw new Error("Your session has expired. Please sign in again.");
       }
 
-      const response = await fetch("http://localhost:5000/api/customer/requests", {
+      const response = await fetch(apiUrl("/api/customer/requests"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
