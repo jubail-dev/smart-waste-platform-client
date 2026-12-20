@@ -50,6 +50,10 @@ export default function AdminCategoriesPage() {
   useEffect(() => { if (error) notify("error", "Category action failed", error); }, [error]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
+  const [sortBy, setSortBy] = useState<"name" | "pricePerKg" | "status">("name");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const getToken = useCallback(async () => {
     const response = await fetch("/api/auth/token", {
@@ -265,14 +269,28 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const visibleCategories = categories.filter((category) => {
-    const matchesSearch = `${category.name} ${category.description}`.toLowerCase().includes(search.toLowerCase());
+  const filteredCategories = categories.filter((category) => {
+    const matchesSearch = `${category.name} ${category.description}`.toLowerCase().includes(search.trim().toLowerCase());
     const matchesFilter =
       filter === "ALL" ||
       (filter === "ACTIVE" && category.isActive) ||
       (filter === "INACTIVE" && !category.isActive);
     return matchesSearch && matchesFilter;
   });
+  const sortedCategories = [...filteredCategories].sort((first, second) => {
+    let comparison = 0;
+    if (sortBy === "status") {
+      comparison = Number(first.isActive) - Number(second.isActive);
+    } else if (sortBy === "pricePerKg") {
+      comparison = first.pricePerKg - second.pricePerKg;
+    } else {
+      comparison = first.name.localeCompare(second.name, undefined, { sensitivity: "base" });
+    }
+    return sortOrder === "asc" ? comparison : -comparison;
+  });
+  const totalPages = Math.ceil(sortedCategories.length / pageSize);
+  const currentPage = Math.min(page, Math.max(1, totalPages));
+  const visibleCategories = sortedCategories.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const activeCount = categories.filter((category) => category.isActive).length;
   const inactiveCount = categories.length - activeCount;
@@ -396,15 +414,23 @@ export default function AdminCategoriesPage() {
           <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
               <h2 className="font-bold text-slate-900">All Categories</h2>
-              <p className="mt-1 text-sm text-slate-500">{visibleCategories.length} of {categories.length} categories</p>
+              <p className="mt-1 text-sm text-slate-500">{sortedCategories.length} of {categories.length} categories</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search categories..." className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500" />
-              <select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500">
+              <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search categories..." className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500" />
+              <select value={filter} onChange={(event) => { setFilter(event.target.value as typeof filter); setPage(1); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500">
                 <option value="ALL">All statuses</option>
                 <option value="ACTIVE">Active</option>
                 <option value="INACTIVE">Inactive</option>
               </select>
+              <select value={sortBy} onChange={(event) => { setSortBy(event.target.value as typeof sortBy); setPage(1); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500" aria-label="Sort categories by">
+                <option value="name">Sort: Category name</option>
+                <option value="pricePerKg">Sort: Price per kg</option>
+                <option value="status">Sort: Status</option>
+              </select>
+              <button type="button" onClick={() => { setSortOrder((current) => current === "asc" ? "desc" : "asc"); setPage(1); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" aria-label={sortOrder === "asc" ? "Sort descending" : "Sort ascending"}>
+                {sortOrder === "asc" ? "A–Z ↑" : "Z–A ↓"}
+              </button>
             </div>
           </div>
 
@@ -464,6 +490,21 @@ export default function AdminCategoriesPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+          {!loading && sortedCategories.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-slate-500">
+                Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, sortedCategories.length)} of {sortedCategories.length} categories · Page {currentPage} of {Math.max(1, totalPages)}
+              </p>
+              <div className="flex gap-2">
+                <button type="button" disabled={currentPage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40">
+                  Previous
+                </button>
+                <button type="button" disabled={currentPage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40">
+                  Next
+                </button>
+              </div>
             </div>
           )}
         </section>
