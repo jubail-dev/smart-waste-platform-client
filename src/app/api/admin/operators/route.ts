@@ -165,8 +165,8 @@ export async function GET(request: Request) {
       { $match: { assignedOperator: { $in: operators.map((operator) => String(operator._id)) } } },
       { $group: { _id: "$assignedOperator", count: { $sum: 1 } } },
     ]).toArray();
-    const countByOperator = new Map(
-      requestCounts.map((entry) => [String(entry._id), Number(entry.count)])
+    const countByOperator = new Map<string, number>(
+      requestCounts.map((entry) => [String(entry._id), Number(entry.count)] as [string, number])
     );
 
     return NextResponse.json({
@@ -425,7 +425,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const assignedRequestCount = await getOperatorRequests(id).count();
+    const assignedRequestCount = await requests().countDocuments({ assignedOperator: id });
 
     if (assignedRequestCount > 0) {
       await users().updateOne(
