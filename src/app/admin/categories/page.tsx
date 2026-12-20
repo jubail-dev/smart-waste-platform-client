@@ -8,6 +8,7 @@ type WasteCategory = {
   _id: string;
   name: string;
   description: string;
+  acceptedWasteExamples?: string[];
   image: string;
   pricePerKg: number;
   isActive: boolean;
@@ -17,6 +18,7 @@ type WasteCategory = {
 type CategoryForm = {
   name: string;
   description: string;
+  acceptedWasteExamples: string;
   image: string;
   pricePerKg: string;
   isActive: boolean;
@@ -25,6 +27,7 @@ type CategoryForm = {
 const emptyForm: CategoryForm = {
   name: "",
   description: "",
+  acceptedWasteExamples: "",
   image: "",
   pricePerKg: "",
   isActive: true,
@@ -170,6 +173,10 @@ export default function AdminCategoriesPage() {
         body: JSON.stringify({
           name: form.name.trim(),
           description: form.description.trim(),
+          acceptedWasteExamples: form.acceptedWasteExamples
+            .split(/[\n,]/)
+            .map((example) => example.trim())
+            .filter(Boolean),
           image: form.image.trim(),
           pricePerKg: Number(form.pricePerKg),
           isActive: form.isActive,
@@ -196,6 +203,7 @@ export default function AdminCategoriesPage() {
     setForm({
       name: category.name,
       description: category.description,
+      acceptedWasteExamples: (category.acceptedWasteExamples || []).join("\n"),
       image: category.image,
       pricePerKg: String(category.pricePerKg),
       isActive: category.isActive,
@@ -330,6 +338,19 @@ export default function AdminCategoriesPage() {
               <span className="mb-2 block text-sm font-semibold text-slate-700">Description</span>
               <textarea required rows={3} maxLength={500} value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="Describe this type of waste..." className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
             </label>
+
+            <label className="block md:col-span-2">
+              <span className="mb-2 block text-sm font-semibold text-slate-700">Accepted Waste Examples</span>
+              <textarea
+                rows={3}
+                maxLength={1600}
+                value={form.acceptedWasteExamples}
+                onChange={(event) => updateField("acceptedWasteExamples", event.target.value)}
+                placeholder={"Enter one example per line, e.g.\nPlastic bottles\nFood containers\nClean packaging"}
+                className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+              />
+              <span className="mt-1 block text-xs text-slate-500">Up to 20 examples. Write one item per line (or separate items with commas); each example can contain up to 60 characters.</span>
+            </label>
             <div className="md:col-span-2">
               <label className="block">
                 <span className="mb-2 block text-sm font-semibold text-slate-700">Category Image</span>
@@ -418,6 +439,11 @@ export default function AdminCategoriesPage() {
                           <div className="max-w-md">
                             <p className="font-semibold text-slate-900">{category.name}</p>
                             <p className="mt-1 line-clamp-2 text-xs text-slate-500">{category.description}</p>
+                            {category.acceptedWasteExamples?.length ? (
+                              <p className="mt-2 line-clamp-2 text-[11px] text-emerald-700">
+                                Accepted: {category.acceptedWasteExamples.join(", ")}
+                              </p>
+                            ) : null}
                           </div>
                         </div>
                       </td>
