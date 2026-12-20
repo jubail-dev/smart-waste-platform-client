@@ -133,7 +133,7 @@ export default function CustomerProfilePage() {
       setError("");
       setSuccess("");
       const token = await getToken();
-      const response = await fetch(API_URL, {
+      const response = await fetch(apiUrl("/api/customer/profile"), {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
