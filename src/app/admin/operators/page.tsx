@@ -12,6 +12,26 @@ type Operator = {
   role: "OPERATOR";
   isActive: boolean;
   createdAt?: string;
+  assignedRequestCount?: number;
+};
+
+type OperatorPerformance = {
+  operator: Operator;
+  stats: {
+    totalAssigned: number;
+    completed: number;
+    inProgress: number;
+    collectedWeightKg: number;
+  };
+  categoryPerformance: { categoryName: string; weightKg: number }[];
+  recentRequests: {
+    _id: string;
+    requestNumber: string;
+    status: string;
+    areaName?: string;
+    createdAt?: string;
+    collectedWeightKg: number;
+  }[];
 };
 
 type OperatorForm = {
@@ -37,6 +57,11 @@ export default function AdminOperatorsPage() {
   useEffect(() => { if (error) notify("error", "Action failed", error); }, [error]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
+  const [selectedOperator, setSelectedOperator] = useState<OperatorPerformance | null>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [editingOperator, setEditingOperator] = useState<Operator | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "" });
+  const [editSaving, setEditSaving] = useState(false);
 
   const loadOperators = useCallback(async () => {
     try {
@@ -118,9 +143,73 @@ export default function AdminOperatorsPage() {
     }
   };
 
+  const openOperatorDetails = async (operator: Operator) => {
+    setSelectedOperator(null);
+    setDetailsLoading(true);
+    try {
+      const response = await fetch(`${API_URL}?id=${encodeURIComponent(operator._id)}`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not load operator details.");
+      }
+      setSelectedOperator(result.data as OperatorPerformance);
+    } catch (detailsError) {
+      setError(detailsError instanceof Error ? detailsError.message : "Could not load operator details.");
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
+
+  const openEditOperator = (operator: Operator) => {
+    setEditingOperator(operator);
+    setEditForm({
+      name: operator.name,
+      email: operator.email,
+      phone: operator.phone || "",
+    });
+  };
+
+  const saveOperatorChanges = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingOperator) return;
+    setEditSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(API_URL, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingOperator._id,
+          name: editForm.name.trim(),
+          email: editForm.email.trim(),
+          phone: editForm.phone.trim(),
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not update operator information.");
+      }
+      setEditingOperator(null);
+      setNotice(result.message || "Operator information updated.");
+      await loadOperators();
+    } catch (editError) {
+      setError(editError instanceof Error ? editError.message : "Something went wrong.");
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
   const deactivateOperator = async (operator: Operator) => {
+    const hasAssignments = (operator.assignedRequestCount || 0) > 0;
     const confirmed = await confirmAction(
-      `Deactivate ${operator.name}'s account? The account history will be preserved, but the operator will no longer be able to use protected services.`
+      hasAssignments
+        ? `${operator.name} has ${operator.assignedRequestCount} assigned collection record(s). The account will be deactivated and its history preserved.`
+        : `${operator.name} has no assigned collection records. The unused account and its login sessions will be permanently deleted.`
     );
     if (!confirmed) return;
 
@@ -138,7 +227,7 @@ export default function AdminOperatorsPage() {
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Could not deactivate operator.");
       }
-      setNotice(result.message || "Operator account deactivated.");
+      setNotice(result.message || "Operator account updated.");
       await loadOperators();
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : "Something went wrong.");
@@ -258,6 +347,7 @@ export default function AdminOperatorsPage() {
                   <tr>
                     <th className="px-5 py-4 font-semibold">Operator</th>
                     <th className="px-5 py-4 font-semibold">Phone</th>
+                    <th className="px-5 py-4 font-semibold">Assigned Requests</th>
                     <th className="px-5 py-4 font-semibold">Joined</th>
                     <th className="px-5 py-4 font-semibold">Status</th>
                     <th className="px-5 py-4 text-right font-semibold">Actions</th>
@@ -271,6 +361,7 @@ export default function AdminOperatorsPage() {
                         <p className="mt-1 text-xs text-slate-500">{operator.email}</p>
                       </td>
                       <td className="px-5 py-4 text-slate-700">{operator.phone || "—"}</td>
+                      <td className="px-5 py-4 font-semibold text-slate-700">{operator.assignedRequestCount ?? 0}</td>
                       <td className="px-5 py-4 text-slate-600">{operator.createdAt ? new Date(operator.createdAt).toLocaleDateString() : "—"}</td>
                       <td className="px-5 py-4">
                         <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${operator.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
@@ -279,11 +370,17 @@ export default function AdminOperatorsPage() {
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex justify-end gap-2">
+                          <button type="button" onClick={() => void openOperatorDetails(operator)} className="rounded-lg border border-sky-200 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50">
+                            Details
+                          </button>
+                          <button type="button" onClick={() => openEditOperator(operator)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                            Edit
+                          </button>
                           <button type="button" disabled={busyId === operator._id} onClick={() => void toggleStatus(operator)} className="rounded-lg border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50">
                             {busyId === operator._id ? "Please wait..." : operator.isActive ? "Deactivate" : "Activate"}
                           </button>
-                          <button type="button" disabled={busyId === operator._id || !operator.isActive} onClick={() => void deactivateOperator(operator)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40">
-                            Remove
+                          <button type="button" disabled={busyId === operator._id} onClick={() => void deactivateOperator(operator)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40">
+                            Delete / Remove
                           </button>
                         </div>
                       </td>
@@ -294,6 +391,81 @@ export default function AdminOperatorsPage() {
             </div>
           )}
         </section>
+        {detailsLoading && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+            <div className="rounded-2xl bg-white px-8 py-6 text-sm font-medium text-slate-700 shadow-2xl">
+              Loading operator performance...
+            </div>
+          </div>
+        )}
+
+        {selectedOperator && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
+            <section role="dialog" aria-modal="true" aria-labelledby="operator-details-title" className="my-8 w-full max-w-4xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Operator profile</p>
+                  <h2 id="operator-details-title" className="mt-2 text-2xl font-bold text-slate-950">{selectedOperator.operator.name}</h2>
+                  <p className="mt-1 text-sm text-slate-500">{selectedOperator.operator.email} · {selectedOperator.operator.phone || "No phone number"}</p>
+                </div>
+                <button type="button" onClick={() => setSelectedOperator(null)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs text-slate-500">Assigned Requests</p><p className="mt-2 text-2xl font-bold text-slate-950">{selectedOperator.stats.totalAssigned}</p></div>
+                <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-xs text-emerald-700">Completed</p><p className="mt-2 text-2xl font-bold text-emerald-800">{selectedOperator.stats.completed}</p></div>
+                <div className="rounded-2xl bg-sky-50 p-4"><p className="text-xs text-sky-700">In Progress</p><p className="mt-2 text-2xl font-bold text-sky-800">{selectedOperator.stats.inProgress}</p></div>
+                <div className="rounded-2xl bg-amber-50 p-4"><p className="text-xs text-amber-700">Collected Weight</p><p className="mt-2 text-2xl font-bold text-amber-800">{selectedOperator.stats.collectedWeightKg.toFixed(2)} kg</p></div>
+              </div>
+
+              <div className="mt-7 grid gap-6 lg:grid-cols-2">
+                <div>
+                  <h3 className="font-bold text-slate-900">Category Performance</h3>
+                  {selectedOperator.categoryPerformance.length ? (
+                    <div className="mt-3 space-y-3">
+                      {selectedOperator.categoryPerformance.map((item) => (
+                        <div key={item.categoryName} className="rounded-xl border border-slate-100 p-3">
+                          <div className="flex justify-between gap-3 text-sm"><span className="font-medium text-slate-700">{item.categoryName}</span><span className="font-semibold text-slate-900">{item.weightKg.toFixed(2)} kg</span></div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="mt-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No collected category data yet.</p>}
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900">Recent Assigned Requests</h3>
+                  {selectedOperator.recentRequests.length ? (
+                    <div className="mt-3 space-y-2">
+                      {selectedOperator.recentRequests.map((item) => (
+                        <div key={item._id} className="rounded-xl border border-slate-100 p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold text-slate-900">{item.requestNumber}</span><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{item.status}</span></div>
+                          <p className="mt-1 text-xs text-slate-500">{item.areaName || "Area not available"} · {item.collectedWeightKg.toFixed(2)} kg collected</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="mt-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No requests assigned yet.</p>}
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {editingOperator && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+            <form onSubmit={saveOperatorChanges} role="dialog" aria-modal="true" aria-labelledby="edit-operator-title" className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+              <h2 id="edit-operator-title" className="text-2xl font-bold text-slate-950">Edit Operator</h2>
+              <p className="mt-1 text-sm text-slate-500">Update the operator's account information.</p>
+              <div className="mt-6 space-y-4">
+                <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">Full Name</span><input required maxLength={100} value={editForm.name} onChange={(event) => setEditForm((current) => ({ ...current, name: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" /></label>
+                <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">Email Address</span><input required type="email" value={editForm.email} onChange={(event) => setEditForm((current) => ({ ...current, email: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" /><span className="mt-1 block text-xs text-amber-700">Changing email requires the operator to verify the new address before relying on email-based account recovery.</span></label>
+                <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">Phone Number</span><input required maxLength={30} value={editForm.phone} onChange={(event) => setEditForm((current) => ({ ...current, phone: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" /></label>
+              </div>
+              <div className="mt-7 flex justify-end gap-3">
+                <button type="button" onClick={() => setEditingOperator(null)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600">Cancel</button>
+                <button type="submit" disabled={editSaving} className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">{editSaving ? "Saving..." : "Save Changes"}</button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
