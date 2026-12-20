@@ -130,6 +130,19 @@ export default function CustomerRequestDetailsPage() {
   if (error) return <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700">{error}<div className="mt-4"><Link href="/dashboard/requests" className="font-semibold underline">Back to My Requests</Link></div></div>;
   if (!request) return null;
 
+  const timelineEntries = request.statusHistory?.length
+    ? request.statusHistory[0].status === "REQUESTED"
+      ? request.statusHistory
+      : [
+          {
+            status: "REQUESTED",
+            changedAt: request.createdAt || request.statusHistory[0].changedAt,
+            note: "Request submitted. Earlier status changes may not be available for this older request.",
+          },
+          ...request.statusHistory,
+        ]
+    : [];
+
   return (
     <div className="mx-auto max-w-4xl">
       <Link href="/dashboard/requests" className="text-sm font-semibold text-emerald-700 hover:underline">← Back to My Requests</Link>
@@ -151,14 +164,14 @@ export default function CustomerRequestDetailsPage() {
               <p className="mt-1 text-sm text-gray-500">Track every recorded update to your collection request.</p>
             </div>
             <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
-              {request.statusHistory?.length || 0} updates
+              {timelineEntries.length} updates
             </span>
           </div>
 
-          {request.statusHistory?.length ? (
+          {timelineEntries.length ? (
             <ol className="mt-6 space-y-5">
-              {request.statusHistory.map((entry, index) => {
-                const isLatest = index === request.statusHistory!.length - 1;
+              {timelineEntries.map((entry, index) => {
+                const isLatest = index === timelineEntries.length - 1;
                 return (
                   <li key={`${entry.status}-${entry.changedAt}-${index}`} className="relative flex gap-4">
                     {index !== request.statusHistory!.length - 1 ? (
