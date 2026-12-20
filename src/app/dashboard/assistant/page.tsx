@@ -24,6 +24,18 @@ function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+function shouldShowPickupAction(message: ChatMessage) {
+  if (message.role !== "assistant") return false;
+
+  const mentionsRequestPage = /request\\s*pickup/i.test(message.content);
+  const explainsManualSubmission =
+    /চ্যাট থেকে সরাসরি|ফর্মে লিখে|official request|request form|পেজে যাবেন/i.test(
+      message.content
+    );
+
+  return mentionsRequestPage && explainsManualSubmission;
+}
+
 export default function WasteAssistantPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -187,6 +199,21 @@ export default function WasteAssistantPage() {
                 }`}
               >
                 {message.content}
+                {shouldShowPickupAction(message) && (
+                  <div className="mt-4 border-t border-emerald-100 pt-3">
+                    <p className="mb-2 text-xs font-medium text-slate-500">
+                      আপনার তথ্য দিয়ে অফিসিয়াল Pickup Request ফর্ম পূরণ করুন।
+                    </p>
+                    <Link
+                      href="/dashboard/request-pickup"
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200"
+                    >
+                      <span aria-hidden="true">＋</span>
+                      Request Pickup
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           ))}
