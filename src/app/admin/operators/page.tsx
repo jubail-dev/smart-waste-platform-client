@@ -2,7 +2,7 @@
 
 import { confirmAction, notify } from "@/components/ui/toast-provider";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type Operator = {
   _id: string;
@@ -34,6 +34,9 @@ type OperatorPerformance = {
   }[];
 };
 
+type OperatorPagination = { page: number; limit: number; total: number; totalPages: number };
+type OperatorSummary = { total: number; active: number; inactive: number };
+
 type OperatorForm = {
   name: string;
   email: string;
@@ -46,6 +49,10 @@ const API_URL = "/api/admin/operators";
 
 export default function AdminOperatorsPage() {
   const [operators, setOperators] = useState<Operator[]>([]);
+  const [pagination, setPagination] = useState<OperatorPagination>({ page: 1, limit: 10, total: 0, totalPages: 0 });
+  const [summary, setSummary] = useState<OperatorSummary>({ total: 0, active: 0, inactive: 0 });
+  const [sortBy, setSortBy] = useState<"createdAt" | "name" | "email">("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [form, setForm] = useState<OperatorForm>(emptyForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -63,22 +70,32 @@ export default function AdminOperatorsPage() {
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "" });
   const [editSaving, setEditSaving] = useState(false);
 
-  const loadOperators = useCallback(async () => {
+  const loadOperators = useCallback(async (requestedPage = pagination.page) => {
     try {
       setLoading(true);
       setError("");
-      const response = await fetch(API_URL, { credentials: "include", cache: "no-store" });
+      const query = new URLSearchParams({
+        page: String(requestedPage),
+        limit: String(pagination.limit),
+        search,
+        status: filter,
+        sortBy,
+        sortOrder,
+      });
+      const response = await fetch(`${API_URL}?${query.toString()}`, { credentials: "include", cache: "no-store" });
       const result = await response.json();
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Could not load operators.");
       }
       setOperators(result.data);
+      setPagination(result.pagination || { page: requestedPage, limit: 10, total: 0, totalPages: 0 });
+      setSummary(result.summary || { total: 0, active: 0, inactive: 0 });
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Something went wrong.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [filter, pagination.limit, pagination.page, search, sortBy, sortOrder]);
 
   useEffect(() => { void loadOperators(); }, [loadOperators]);
 
@@ -236,18 +253,7 @@ export default function AdminOperatorsPage() {
     }
   };
 
-  const visibleOperators = useMemo(() => operators.filter((operator) => {
-    const matchesSearch = `${operator.name} ${operator.email} ${operator.phone || ""}`
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesFilter =
-      filter === "ALL" ||
-      (filter === "ACTIVE" && operator.isActive) ||
-      (filter === "INACTIVE" && !operator.isActive);
-    return matchesSearch && matchesFilter;
-  }), [operators, search, filter]);
 
-  const activeCount = operators.filter((operator) => operator.isActive).length;
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
@@ -265,15 +271,15 @@ export default function AdminOperatorsPage() {
         <section className="mb-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm text-slate-500">Total Operators</p>
-            <p className="mt-2 text-3xl font-bold text-slate-950">{operators.length}</p>
+            <p className="mt-2 text-3xl font-bold text-slate-950">{summary.total}</p>
           </div>
           <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
             <p className="text-sm text-slate-500">Active Operators</p>
-            <p className="mt-2 text-3xl font-bold text-emerald-700">{activeCount}</p>
+            <p className="mt-2 text-3xl font-bold text-emerald-700">{summary.active}</p>
           </div>
           <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
             <p className="text-sm text-slate-500">Inactive Operators</p>
-            <p className="mt-2 text-3xl font-bold text-amber-700">{operators.length - activeCount}</p>
+            <p className="mt-2 text-3xl font-bold text-amber-700">{summary.inactive}</p>
           </div>
         </section>
 
@@ -318,14 +324,23 @@ export default function AdminOperatorsPage() {
           <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
               <h2 className="font-bold text-slate-900">All Operators</h2>
-              <p className="mt-1 text-sm text-slate-500">{visibleOperators.length} of {operators.length} operators</p>
+              <p className="mt-1 text-sm text-slate-500">{pagination.total} matching operators</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email or phone..." className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500" />
-              <select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500">
+              <input value={search} onChange={(event) => { setSearch(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} placeholder="Search name, email or phone..." className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500" />
+              <select value={filter} onChange={(event) => { setFilter(event.target.value as typeof filter); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500">
                 <option value="ALL">All statuses</option>
                 <option value="ACTIVE">Active</option>
                 <option value="INACTIVE">Inactive</option>
+              </select>
+              <select aria-label="Sort operators by" value={sortBy} onChange={(event) => { setSortBy(event.target.value as typeof sortBy); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500">
+                <option value="createdAt">Recently added</option>
+                <option value="name">Name</option>
+                <option value="email">Email</option>
+              </select>
+              <select aria-label="Sort direction" value={sortOrder} onChange={(event) => { setSortOrder(event.target.value as typeof sortOrder); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500">
+                <option value="desc">Descending</option>
+                <option value="asc">Ascending</option>
               </select>
             </div>
           </div>
@@ -334,7 +349,7 @@ export default function AdminOperatorsPage() {
             <div className="p-12 text-center text-sm text-slate-500">Loading operators...</div>
           ) : error && operators.length === 0 ? (
             <div className="p-12 text-center text-sm text-slate-500">Operators could not be loaded. Check the message above and try refreshing.</div>
-          ) : visibleOperators.length === 0 ? (
+          ) : operators.length === 0 ? (
             <div className="p-12 text-center">
               <div className="text-4xl">♙</div>
               <p className="mt-3 font-semibold text-slate-800">No operators found</p>
@@ -354,7 +369,7 @@ export default function AdminOperatorsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {visibleOperators.map((operator) => (
+                  {operators.map((operator) => (
                     <tr key={operator._id} className="transition hover:bg-slate-50/70">
                       <td className="px-5 py-4">
                         <p className="font-semibold text-slate-900">{operator.name}</p>
@@ -388,6 +403,18 @@ export default function AdminOperatorsPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+          {!loading && pagination.total > 0 && (
+            <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-slate-500">
+                Showing {(pagination.page - 1) * pagination.limit + 1}–{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} operators
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="mr-2 text-xs text-slate-500">Page {pagination.page} of {Math.max(1, pagination.totalPages)}</span>
+                <button type="button" disabled={pagination.page <= 1 || loading} onClick={() => setPagination((current) => ({ ...current, page: current.page - 1 }))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Previous</button>
+                <button type="button" disabled={pagination.page >= pagination.totalPages || loading} onClick={() => setPagination((current) => ({ ...current, page: current.page + 1 }))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Next</button>
+              </div>
             </div>
           )}
         </section>
