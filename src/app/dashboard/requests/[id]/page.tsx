@@ -1,6 +1,6 @@
 "use client";
 
-import { notify } from "@/components/ui/toast-provider";
+import { confirmAction, notify } from "@/components/ui/toast-provider";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -67,7 +67,16 @@ export default function CustomerRequestDetailsPage() {
 
   const handleCancelRequest = async () => {
     if (!request || !["REQUESTED", "APPROVED", "SCHEDULED"].includes(request.status)) return;
-    if (!window.confirm("Are you sure you want to cancel this collection request?")) return;
+    const confirmed = await confirmAction(
+      "Your collection request will be cancelled. This action cannot be undone. Do you want to continue?",
+      {
+        title: "Cancel collection request?",
+        confirmLabel: "Yes, cancel request",
+        cancelLabel: "Keep request",
+        danger: true,
+      },
+    );
+    if (!confirmed) return;
 
     try {
       setCancelling(true);
