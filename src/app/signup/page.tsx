@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
-const API_URL = "http://localhost:5000";
+import { apiUrl } from "@/lib/api";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -76,7 +76,7 @@ export default function SignupPage() {
           if (!tokenResponse.ok || !tokenResult.token) throw new Error("Your account was created, but the upload session was not ready.");
           const formData = new FormData();
           formData.append("image", profileImage);
-          const uploadResponse = await fetch(`${API_URL}/api/uploads/profile-image`, {
+          const uploadResponse = await fetch(apiUrl("/api/uploads/profile-image"), {
             method: "POST",
             headers: { Authorization: `Bearer ${tokenResult.token}` },
             body: formData,
