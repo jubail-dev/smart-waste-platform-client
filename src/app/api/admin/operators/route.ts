@@ -170,40 +170,7 @@ export async function GET(request: Request) {
     if (status === "ACTIVE") filter.isActive = { $ne: false };
     if (status === "INACTIVE") filter.isActive = false;
     if (search) {
-      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\    const operators = await users()
-      .find(
-        { role: "OPERATOR" },
-        {
-          projection: {
-            name: 1,
-            email: 1,
-            phone: 1,
-            role: 1,
-            isActive: 1,
-            createdAt: 1,
-          },
-        }
-      )
-      .sort({ createdAt: -1 })
-      .toArray();
-
-    const requestCounts = await requests().aggregate([
-      { $match: { assignedOperator: { $in: operators.map((operator) => String(operator._id)) } } },
-      { $group: { _id: "$assignedOperator", count: { $sum: 1 } } },
-    ]).toArray();
-    const countByOperator = new Map<string, number>(
-      requestCounts.map((entry) => [String(entry._id), Number(entry.count)] as [string, number])
-    );
-
-    return NextResponse.json({
-      success: true,
-      data: operators.map((operator) => ({
-        ...operator,
-        _id: String(operator._id),
-        isActive: operator.isActive !== false,
-        assignedRequestCount: countByOperator.get(String(operator._id)) || 0,
-      })),
-    });");
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const searchRegex = new RegExp(escaped, "i");
       filter.$or = [
         { name: searchRegex },
