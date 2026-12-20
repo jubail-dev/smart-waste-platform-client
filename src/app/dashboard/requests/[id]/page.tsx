@@ -41,6 +41,7 @@ export default function CustomerRequestDetailsPage() {
   const [error, setError] = useState("");
   useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
   const [paying, setPaying] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     const loadRequest = async () => {
@@ -63,6 +64,32 @@ export default function CustomerRequestDetailsPage() {
     };
     if (params.id) loadRequest();
   }, [params.id]);
+
+  const handleCancelRequest = async () => {
+    if (!request || !["REQUESTED", "APPROVED", "SCHEDULED"].includes(request.status)) return;
+    if (!window.confirm("Are you sure you want to cancel this collection request?")) return;
+
+    try {
+      setCancelling(true);
+      const tokenResponse = await fetch("/api/auth/token", { credentials: "include" });
+      const tokenData = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokenData.token) throw new Error("Please login again.");
+
+      const response = await fetch(`http://localhost:5000/api/customer/requests/${request._id}/cancel`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${tokenData.token}` },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Unable to cancel this request.");
+
+      setRequest((current) => current ? { ...current, status: "CANCELLED" } : current);
+      notify("success", "Request cancelled", "Your collection request has been cancelled successfully.");
+    } catch (cancelError) {
+      notify("error", "Cancellation failed", cancelError instanceof Error ? cancelError.message : "Something went wrong.");
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   const handlePayment = async () => {
     if (!request) return;
@@ -150,6 +177,18 @@ export default function CustomerRequestDetailsPage() {
             </div>
           </section>
         ) : null}
+
+        {["REQUESTED", "APPROVED", "SCHEDULED"].includes(request.status) && (
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-5">
+            <div>
+              <p className="font-bold text-red-900">Need to cancel this request?</p>
+              <p className="mt-1 text-sm text-red-800">You can cancel while the request is awaiting approval or pickup.</p>
+            </div>
+            <button type="button" onClick={handleCancelRequest} disabled={cancelling} className="rounded-xl border border-red-300 bg-white px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60">
+              {cancelling ? "Cancelling..." : "Cancel Request"}
+            </button>
+          </div>
+        )}
 
         {request.status === "AWAITING_PAYMENT" && request.paymentStatus !== "PAID" && (
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
