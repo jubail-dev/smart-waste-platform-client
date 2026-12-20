@@ -1,5 +1,7 @@
 "use client";
 
+import { apiUrl } from "@/lib/api";
+
 import { notify } from "@/components/ui/toast-provider";
 
 import Link from "next/link";
@@ -71,7 +73,7 @@ export default function OperatorRecyclingPage() {
     setError("");
     try {
       const token = await getToken();
-      const response = await fetch("http://localhost:5000/api/operator/recycling/requests", {
+      const response = await fetch(apiUrl("/api/operator/recycling/requests"), {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
@@ -92,7 +94,7 @@ export default function OperatorRecyclingPage() {
     const loadCenters = async () => {
       try {
         const token = await getToken();
-        const response = await fetch("http://localhost:5000/api/operator/recycling-centers", {
+        const response = await fetch(apiUrl("/api/operator/recycling-centers"), {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
         });
@@ -139,7 +141,7 @@ export default function OperatorRecyclingPage() {
     setMessage("");
     try {
       const token = await getToken();
-      const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(selectedRequest._id)}/recycling`, {
+      const response = await fetch(apiUrl(`/api/operator/requests/${encodeURIComponent(selectedRequest._id)}/recycling`), {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
