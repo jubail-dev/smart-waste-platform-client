@@ -50,6 +50,21 @@ export default async function WasteCategoriesPage() {
                       <span className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800">৳{category.pricePerKg}/kg</span>
                     </div>
                     <p className="mt-3 text-sm leading-7 text-slate-600">{category.description}</p>
+
+                    {category.acceptedWasteExamples?.length ? (
+                      <div className="mt-5">
+                        <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Accepted waste examples</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {category.acceptedWasteExamples.map((example) => (
+                            <span key={example} className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                              {example}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="mt-4 text-xs text-slate-500">Accepted waste examples have not been added for this category yet.</p>
+                    )}
                     <details className="group mt-5 border-t border-slate-100 pt-4">
                       <summary className="cursor-pointer list-none text-sm font-bold text-emerald-700 marker:hidden">
                         Category details <span className="ml-1 inline-block transition group-open:rotate-180">⌄</span>
