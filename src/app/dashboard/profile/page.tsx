@@ -15,7 +15,7 @@ type CustomerProfile = {
   createdAt: string | null;
 };
 
-const API_URL = "http://localhost:5000/api/customer/profile";
+import { apiUrl } from "@/lib/api";
 
 function getInitials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || "").join("") || "C";
@@ -54,7 +54,7 @@ export default function CustomerProfilePage() {
       setLoading(true);
       setError("");
       const token = await getToken();
-      const response = await fetch(API_URL, {
+      const response = await fetch(apiUrl("/api/customer/profile"), {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
@@ -106,7 +106,7 @@ export default function CustomerProfilePage() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch("http://localhost:5000/api/uploads/profile-image", {
+      const response = await fetch(apiUrl("/api/uploads/profile-image"), {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
