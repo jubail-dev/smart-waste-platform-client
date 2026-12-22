@@ -1,6 +1,8 @@
 
 "use client";
 
+import { apiUrl } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 
 interface DashboardStatistics {
@@ -211,7 +213,7 @@ export default function CustomerDashboardPage() {
         }
 
         const apiResponse = await fetch(
-          "http://localhost:5000/api/customer/dashboard",
+          apiUrl("/api/customer/dashboard"),
           {
             headers: {
               Authorization: `Bearer ${tokenData.token}`,
