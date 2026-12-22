@@ -93,7 +93,7 @@ export default function WasteAssistantPage() {
           content: messageContent,
         }));
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/ai/chat".startsWith("/") ? "/api/ai/chat" : `/${"/api/ai/chat"}`}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/chat`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
