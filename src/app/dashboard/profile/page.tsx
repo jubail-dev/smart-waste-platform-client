@@ -53,7 +53,7 @@ export default function CustomerProfilePage() {
       setLoading(true);
       setError("");
       const token = await getToken();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/customer/profile".startsWith("/") ? "/api/customer/profile" : `/${"/api/customer/profile"}`}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/customer/profile`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
@@ -105,7 +105,7 @@ export default function CustomerProfilePage() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/uploads/profile-image".startsWith("/") ? "/api/uploads/profile-image" : `/${"/api/uploads/profile-image"}`}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/uploads/profile-image`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
