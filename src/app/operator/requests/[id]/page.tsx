@@ -76,7 +76,7 @@ export default function OperatorRequestDetailsPage() {
         const tokenResponse = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
         const tokenData = await tokenResponse.json();
         if (!tokenResponse.ok || !tokenData.token) throw new Error("Your login session could not be verified.");
-        const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(params.id)}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/requests/${encodeURIComponent(params.id)}`, {
           headers: { Authorization: `Bearer ${tokenData.token}` },
           cache: "no-store",
         });
@@ -126,7 +126,7 @@ export default function OperatorRequestDetailsPage() {
       const tokenResponse = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
       const tokenData = await tokenResponse.json();
       if (!tokenResponse.ok || !tokenData.token) throw new Error("Your login session could not be verified.");
-      const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(params.id)}/schedule`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/requests/${encodeURIComponent(params.id)}/schedule`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${tokenData.token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ scheduledPickupDate: selectedDate, scheduledTimeSlot: selectedTime }),
@@ -170,7 +170,7 @@ export default function OperatorRequestDetailsPage() {
 
       const formData = new FormData();
       formData.append("image", file);
-      const response = await fetch("http://localhost:5000/api/uploads/collection-proof", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/uploads/collection-proof`, {
         method: "POST",
         headers: { Authorization: `Bearer ${tokenData.token}` },
         body: formData,
@@ -206,7 +206,7 @@ export default function OperatorRequestDetailsPage() {
         itemId: item._id,
         actualWeightKg: actualWeights[item._id],
       }));
-      const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(params.id)}/collection`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/requests/${encodeURIComponent(params.id)}/collection`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${tokenData.token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ items, collectionProofImage, collectionNotes }),
@@ -240,7 +240,7 @@ export default function OperatorRequestDetailsPage() {
       const tokenResponse = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
       const tokenData = await tokenResponse.json();
       if (!tokenResponse.ok || !tokenData.token) throw new Error("Your login session could not be verified.");
-      const response = await fetch(`http://localhost:5000/api/operator/requests/${encodeURIComponent(params.id)}/finalize-fee`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/requests/${encodeURIComponent(params.id)}/finalize-fee`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${tokenData.token}` },
       });
