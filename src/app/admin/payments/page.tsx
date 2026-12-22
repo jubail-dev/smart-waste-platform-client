@@ -31,7 +31,7 @@ type Summary = {
 
 type Pagination = { page: number; limit: number; total: number; totalPages: number };
 
-const API_URL = "http://localhost:5000/api/admin/payments";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/admin/payments`;
 const emptySummary: Summary = { totalTransactions: 0, paidTransactions: 0, pendingTransactions: 0, failedTransactions: 0, totalPaid: 0 };
 
 const statusStyles: Record<PaymentRecord["status"], string> = {
