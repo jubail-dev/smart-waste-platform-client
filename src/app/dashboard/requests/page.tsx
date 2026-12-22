@@ -66,7 +66,7 @@ export default function CustomerRequestsPage() {
           throw new Error("Please login again to view your requests.");
         }
 
-        const response = await fetch("http://localhost:5000/api/customer/requests", {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/customer/requests`, {
           headers: { Authorization: `Bearer ${tokenData.token}` },
         });
         const result = await response.json();
