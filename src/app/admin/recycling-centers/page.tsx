@@ -25,7 +25,7 @@ const emptyForm: CenterForm = {
   isActive: true,
 };
 
-const API_URL = "http://localhost:5000/api/admin/recycling-centers";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/admin/recycling-centers`;
 
 export default function AdminRecyclingCentersPage() {
   const [centers, setCenters] = useState<RecyclingCenter[]>([]);
