@@ -1,6 +1,5 @@
 "use client";
 
-import { apiUrl } from "@/lib/api";
 
 import { notify } from "@/components/ui/toast-provider";
 
@@ -82,8 +81,8 @@ export default function RequestPickupPage() {
 
         const headers = { Authorization: `Bearer ${tokenData.token}` };
         const [categoryResponse, areaResponse] = await Promise.all([
-          fetch(apiUrl("/api/customer/waste-categories"), { headers }),
-          fetch(apiUrl("/api/customer/collection-areas"), { headers }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/customer/waste-categories".startsWith("/") ? "/api/customer/waste-categories" : `/${"/api/customer/waste-categories"}`}`, { headers }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/customer/collection-areas".startsWith("/") ? "/api/customer/collection-areas" : `/${"/api/customer/collection-areas"}`}`, { headers }),
         ]);
         const [categoryResult, areaResult] = await Promise.all([
           categoryResponse.json(),
@@ -165,7 +164,7 @@ export default function RequestPickupPage() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch(apiUrl("/api/uploads/waste-image"), {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/uploads/waste-image".startsWith("/") ? "/api/uploads/waste-image" : `/${"/api/uploads/waste-image"}`}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${tokenData.token}` },
         body: formData,
@@ -245,7 +244,7 @@ export default function RequestPickupPage() {
         throw new Error("Your session has expired. Please sign in again.");
       }
 
-      const response = await fetch(apiUrl("/api/customer/requests"), {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/customer/requests".startsWith("/") ? "/api/customer/requests" : `/${"/api/customer/requests"}`}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
