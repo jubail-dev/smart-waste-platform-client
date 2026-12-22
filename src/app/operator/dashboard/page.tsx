@@ -1,6 +1,7 @@
 "use client";
 
 import { notify } from "@/components/ui/toast-provider";
+import { apiUrl } from "@/lib/api";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default function OperatorDashboardPage() {
         const tokenResponse = await fetch("/api/auth/token", { credentials: "include", cache: "no-store" });
         const tokenData = await tokenResponse.json();
         if (!tokenResponse.ok || !tokenData.token) throw new Error("Your login session could not be verified.");
-        const response = await fetch("http://localhost:5000/api/operator/dashboard", {
+        const response = await fetch(apiUrl("/api/operator/dashboard"), {
           headers: { Authorization: `Bearer ${tokenData.token}` }, cache: "no-store",
         });
         const result = await response.json();
