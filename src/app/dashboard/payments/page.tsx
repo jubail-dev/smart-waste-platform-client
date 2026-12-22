@@ -1,6 +1,7 @@
 "use client";
 
 import { notify } from "@/components/ui/toast-provider";
+import { apiUrl } from "@/lib/api";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -53,7 +54,7 @@ export default function CustomerPaymentHistoryPage() {
           throw new Error("Please login again to view your payment history.");
         }
 
-        const response = await fetch("http://localhost:5000/api/customer/payments", {
+        const response = await fetch(apiUrl("/api/customer/payments"), {
           headers: { Authorization: `Bearer ${tokenData.token}` },
         });
         const result = await response.json();
