@@ -1,7 +1,7 @@
 
 "use client";
 
-import { apiUrl } from "@/lib/api";
+
 
 import { useEffect, useState } from "react";
 
@@ -213,7 +213,7 @@ export default function CustomerDashboardPage() {
         }
 
         const apiResponse = await fetch(
-          apiUrl("/api/customer/dashboard"),
+          `${process.env.NEXT_PUBLIC_API_URL}/api/customer/dashboard`,
           {
             headers: {
               Authorization: `Bearer ${tokenData.token}`,
