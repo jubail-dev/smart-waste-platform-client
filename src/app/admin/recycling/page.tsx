@@ -38,7 +38,7 @@ type Summary = {
 
 type Pagination = { page: number; limit: number; total: number; totalPages: number };
 
-const API_URL = "http://localhost:5000/api/admin/recycling-records";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/admin/recycling-records`;
 const emptySummary: Summary = {
   totalRecords: 0, pendingRecords: 0, processedRecords: 0,
   actualWeightKg: 0, recyclableWeightKg: 0, nonRecyclableWeightKg: 0,
