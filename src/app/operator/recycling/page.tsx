@@ -72,7 +72,7 @@ export default function OperatorRecyclingPage() {
     setError("");
     try {
       const token = await getToken();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/operator/recycling/requests".startsWith("/") ? "/api/operator/recycling/requests" : `/${"/api/operator/recycling/requests"}`}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/recycling/requests`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
@@ -93,7 +93,7 @@ export default function OperatorRecyclingPage() {
     const loadCenters = async () => {
       try {
         const token = await getToken();
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/operator/recycling-centers".startsWith("/") ? "/api/operator/recycling-centers" : `/${"/api/operator/recycling-centers"}`}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/recycling-centers`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
         });
@@ -140,7 +140,7 @@ export default function OperatorRecyclingPage() {
     setMessage("");
     try {
       const token = await getToken();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${`/api/operator/requests/${encodeURIComponent(selectedRequest._id)}/recycling`.startsWith("/") ? `/api/operator/requests/${encodeURIComponent(selectedRequest._id)}/recycling` : `/${`/api/operator/requests/${encodeURIComponent(selectedRequest._id)}/recycling`}`}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/requests/${encodeURIComponent(selectedRequest._id)}/recycling`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
