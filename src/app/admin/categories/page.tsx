@@ -33,7 +33,7 @@ const emptyForm: CategoryForm = {
   isActive: true,
 };
 
-const API_URL = "http://localhost:5000/api/admin/categories";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/admin/categories`;
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<WasteCategory[]>([]);
@@ -129,7 +129,7 @@ export default function AdminCategoriesPage() {
       const body = new FormData();
       body.append("image", file);
 
-      const response = await fetch("http://localhost:5000/api/uploads/category-image", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/uploads/category-image`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body,
