@@ -26,7 +26,7 @@ const emptyForm: AreaForm = {
   isActive: true,
 };
 
-const API_URL = "http://localhost:5000/api/admin/areas";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/admin/areas`;
 
 export default function AdminAreasPage() {
   const [areas, setAreas] = useState<CollectionArea[]>([]);
