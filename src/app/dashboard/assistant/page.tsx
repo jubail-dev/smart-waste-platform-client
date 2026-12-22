@@ -11,7 +11,6 @@ type ChatMessage = {
   content: string;
 };
 
-import { apiUrl } from "@/lib/api";
 
 const suggestions = [
   "Which waste category does a plastic bottle belong to?",
@@ -94,7 +93,7 @@ export default function WasteAssistantPage() {
           content: messageContent,
         }));
 
-      const response = await fetch(apiUrl("/api/ai/chat"), {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${"/api/ai/chat".startsWith("/") ? "/api/ai/chat" : `/${"/api/ai/chat"}`}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
