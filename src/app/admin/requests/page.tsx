@@ -38,7 +38,7 @@ type Operator = { _id: string; name: string; email: string; phone?: string };
 type Pagination = { page: number; limit: number; total: number; totalPages: number };
 type RequestSortField = "createdAt" | "preferredPickupDate" | "requestNumber" | "estimatedFee" | "status" | "paymentStatus";
 
-const API_URL = "http://localhost:5000/api/admin";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/admin`;
 const statuses: RequestStatus[] = ["REQUESTED", "APPROVED", "REJECTED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "CANCELLED"];
 const paymentStatuses: PaymentStatus[] = ["UNPAID", "PENDING", "PAID", "FAILED"];
 
