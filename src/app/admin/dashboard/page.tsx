@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
         const tokenData = await tokenResponse.json();
         if (!tokenData.token) throw new Error("Authentication token is missing.");
 
-        const response = await fetch("http://localhost:5000/api/admin/dashboard", {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/dashboard`, {
           headers: { Authorization: `Bearer ${tokenData.token}` },
           cache: "no-store",
         });
