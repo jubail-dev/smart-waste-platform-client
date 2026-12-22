@@ -12,12 +12,11 @@ interface PublicWasteCategoryResponse {
   data?: PublicWasteCategory[];
 }
 
-import { apiUrl } from "@/lib/api";
 
 export async function getPublicWasteCategories(): Promise<PublicWasteCategory[]> {
   try {
     const response = await fetch(
-      apiUrl("/api/public/waste-categories"),
+      `${process.env.NEXT_PUBLIC_API_URL}${"/api/public/waste-categories".startsWith("/") ? "/api/public/waste-categories" : `/${"/api/public/waste-categories"}`}`,
       { cache: "no-store" }
     );
 
