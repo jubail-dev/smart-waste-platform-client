@@ -86,7 +86,7 @@ export default function OperatorRequestsPage() {
         });
 
         const response = await fetch(
-          `http://localhost:5000/api/operator/requests?${params.toString()}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/api/operator/requests?${params.toString()}`,
           {
             headers: { Authorization: `Bearer ${tokenData.token}` },
             cache: "no-store",
