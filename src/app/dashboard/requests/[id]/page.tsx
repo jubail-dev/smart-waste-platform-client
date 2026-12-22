@@ -1,6 +1,5 @@
 "use client";
 
-import { apiUrl } from "@/lib/api";
 
 import { confirmAction, notify } from "@/components/ui/toast-provider";
 
@@ -55,7 +54,7 @@ export default function CustomerRequestDetailsPage() {
         const tokenData = await tokenResponse.json();
         if (!tokenResponse.ok || !tokenData.token) throw new Error("Please login again.");
 
-        const response = await fetch(apiUrl(`/api/customer/requests/${params.id}`), {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/customer/requests/${params.id}`, {
           headers: { Authorization: `Bearer ${tokenData.token}` },
         });
         const result = await response.json();
@@ -89,7 +88,7 @@ export default function CustomerRequestDetailsPage() {
       const tokenData = await tokenResponse.json();
       if (!tokenResponse.ok || !tokenData.token) throw new Error("Please login again.");
 
-      const response = await fetch(apiUrl(`/api/customer/requests/${request._id}/cancel`), {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/customer/requests/${request._id}/cancel`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${tokenData.token}` },
       });
@@ -113,7 +112,7 @@ export default function CustomerRequestDetailsPage() {
       const tokenData = await tokenResponse.json();
       if (!tokenResponse.ok || !tokenData.token) throw new Error("Please login again.");
 
-      const response = await fetch(apiUrl(`/api/customer/requests/${request._id}/pay`), {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/customer/requests/${request._id}/pay`, {
         method: "POST",
         headers: { Authorization: `Bearer ${tokenData.token}` },
       });
