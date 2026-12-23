@@ -61,6 +61,9 @@ export default function LoginPage() {
         setError("Your account role could not be verified.");
         return;
       }
+      // Invalidate the shared useSession() atom so navbar/sidebar subscribers
+      // refetch the fresh session instead of rendering a cached signed-out state.
+      authClient.$store.notify("$sessionSignal");
       notify("success", "Welcome back!", "You have signed in to your EcoCycle account.");
       router.replace(dashboardPath);
       router.refresh();

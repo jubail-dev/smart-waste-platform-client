@@ -3,7 +3,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { useVerifiedSession } from "@/lib/use-verified-session";
 
 function getDashboardPath(role?: string | null) {
   switch (role?.toUpperCase()) {
@@ -20,7 +20,7 @@ function getDashboardPath(role?: string | null) {
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const { data: session, isPending, error } = authClient.useSession();
+  const { session, isPending, error } = useVerifiedSession();
 
   useEffect(() => {
     if (isPending) return;

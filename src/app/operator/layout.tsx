@@ -3,18 +3,18 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import OperatorSidebar from "@/components/dashboard/operator-sidebar";
-import { authClient } from "@/lib/auth-client";
+import { useVerifiedSession } from "@/lib/use-verified-session";
 
 export default function OperatorLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { session, isPending, error } = useVerifiedSession();
   const role = session?.user?.role?.toUpperCase();
   const isOperator = role === "OPERATOR";
 
   useEffect(() => {
     if (isPending || isOperator) return;
 
-    if (!session?.user) {
+    if (error || !session?.user) {
       router.replace("/login");
       return;
     }
@@ -30,7 +30,7 @@ export default function OperatorLayout({ children }: { children: ReactNode }) {
     }
 
     router.replace("/");
-  }, [isOperator, isPending, role, router, session?.user]);
+  }, [error, isOperator, isPending, role, router, session?.user]);
 
   if (isPending || !isOperator) {
     return (

@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import CustomerSidebar from "@/components/dashboard/customer-sidebar";
 import EcoMateFloatingButton from "@/components/dashboard/ecomate-floating-button";
-import { authClient } from "@/lib/auth-client";
+import { useVerifiedSession } from "@/lib/use-verified-session";
 
 export default function CustomerDashboardLayout({
   children,
@@ -12,14 +12,14 @@ export default function CustomerDashboardLayout({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { session, isPending, error } = useVerifiedSession();
   const role = session?.user?.role?.toUpperCase();
   const isCustomer = role === "CUSTOMER";
 
   useEffect(() => {
     if (isPending || isCustomer) return;
 
-    if (!session?.user) {
+    if (error || !session?.user) {
       router.replace("/login");
       return;
     }
@@ -35,7 +35,7 @@ export default function CustomerDashboardLayout({
     }
 
     router.replace("/");
-  }, [isCustomer, isPending, role, router, session?.user]);
+  }, [error, isCustomer, isPending, role, router, session?.user]);
 
   if (isPending || !isCustomer) {
     return (
