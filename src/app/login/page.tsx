@@ -40,7 +40,21 @@ export default function LoginPage() {
         setError(result.error.message || "Unable to sign in. Please check your details.");
         return;
       }
-      const role = result.data?.user.role;
+      // Confirm that the browser can read the newly-created session before
+      // navigating to a protected dashboard. This avoids a stale/empty session
+      // read immediately after the sign-in response.
+      const sessionResult = await authClient.getSession({
+        query: { disableCookieCache: true },
+      });
+
+      if (sessionResult.error || !sessionResult.data?.user) {
+        setError(
+          "Sign-in succeeded, but your session could not be verified. Please try again.",
+        );
+        return;
+      }
+
+      const role = sessionResult.data.user.role;
       const dashboardPath = getDashboardPath(role);
 
       if (!dashboardPath) {
