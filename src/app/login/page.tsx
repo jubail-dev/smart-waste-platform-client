@@ -7,6 +7,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
+function getDashboardPath(role?: string | null) {
+  switch (role?.toUpperCase()) {
+    case "ADMIN":
+      return "/admin/dashboard";
+    case "OPERATOR":
+      return "/operator/dashboard";
+    case "CUSTOMER":
+      return "/dashboard";
+    default:
+      return "";
+  }
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -27,12 +40,15 @@ export default function LoginPage() {
         setError(result.error.message || "Unable to sign in. Please check your details.");
         return;
       }
-      if (!result.data?.user.role) {
+      const role = result.data?.user.role;
+      const dashboardPath = getDashboardPath(role);
+
+      if (!dashboardPath) {
         setError("Your account role could not be verified.");
         return;
       }
       notify("success", "Welcome back!", "You have signed in to your EcoCycle account.");
-      router.replace("/");
+      router.replace(dashboardPath);
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");

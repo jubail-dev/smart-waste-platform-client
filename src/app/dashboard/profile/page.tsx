@@ -68,7 +68,15 @@ export default function CustomerProfilePage() {
     }
   }, [getToken]);
 
-  useEffect(() => { void loadProfile(); }, [loadProfile]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadProfile();
+    };
+    void load();
+    return () => { active = false; };
+  }, [loadProfile]);
 
   const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

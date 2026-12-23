@@ -2,7 +2,6 @@
 import { notify } from "@/components/ui/toast-provider";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
 type WasteItem = {
@@ -260,12 +259,6 @@ export default function OperatorRequestDetailsPage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Operator Workspace</p><h1 className="font-bold text-slate-900">Request Details</h1></div>
-          <Link href="/operator/requests" className="text-sm font-semibold text-emerald-700 hover:text-emerald-800">← Assigned requests</Link>
-        </div>
-      </header>
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {loading ? <div className="rounded-2xl border bg-white p-12 text-center text-slate-500">Loading request details...</div>
           : error ? <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700">{error}</div>

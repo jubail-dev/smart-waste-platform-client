@@ -107,9 +107,8 @@ export default function PublicHeader() {
           className="group flex shrink-0 items-center gap-3"
           aria-label="EcoCycle home"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-800 text-2xl text-white shadow-lg shadow-emerald-900/20 transition duration-300 group-hover:-rotate-6 group-hover:scale-105">
-            ♻
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ecocycle-logo.svg" alt="" className="h-11 w-11 rounded-2xl shadow-lg shadow-emerald-900/20 transition duration-300 group-hover:-rotate-6 group-hover:scale-105" />
           <span className="leading-tight">
             <span className="block text-[19px] font-extrabold tracking-tight text-slate-900">
               Eco<span className="text-emerald-700">Cycle</span>

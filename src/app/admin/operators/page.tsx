@@ -97,7 +97,15 @@ export default function AdminOperatorsPage() {
     }
   }, [filter, pagination.limit, pagination.page, search, sortBy, sortOrder]);
 
-  useEffect(() => { void loadOperators(); }, [loadOperators]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadOperators();
+    };
+    void load();
+    return () => { active = false; };
+  }, [loadOperators]);
 
   const updateField = (key: keyof OperatorForm, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -480,7 +488,7 @@ export default function AdminOperatorsPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
             <form onSubmit={saveOperatorChanges} role="dialog" aria-modal="true" aria-labelledby="edit-operator-title" className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
               <h2 id="edit-operator-title" className="text-2xl font-bold text-slate-950">Edit Operator</h2>
-              <p className="mt-1 text-sm text-slate-500">Update the operator's account information.</p>
+              <p className="mt-1 text-sm text-slate-500">Update the account information for this operator.</p>
               <div className="mt-6 space-y-4">
                 <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">Full Name</span><input required maxLength={100} value={editForm.name} onChange={(event) => setEditForm((current) => ({ ...current, name: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" /></label>
                 <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">Email Address</span><input required type="email" value={editForm.email} onChange={(event) => setEditForm((current) => ({ ...current, email: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500" /><span className="mt-1 block text-xs text-amber-700">Changing email requires the operator to verify the new address before relying on email-based account recovery.</span></label>

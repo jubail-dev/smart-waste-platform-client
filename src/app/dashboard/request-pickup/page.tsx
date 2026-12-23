@@ -67,7 +67,8 @@ export default function RequestPickupPage() {
       .toISOString()
       .slice(0, 10);
 
-    setMinDate(localDate);
+    const timer = setTimeout(() => setMinDate(localDate), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {

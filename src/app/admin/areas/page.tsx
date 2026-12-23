@@ -57,9 +57,9 @@ export default function AdminAreasPage() {
 
   const loadAreas = useCallback(async () => {
     try {
+      const token = await getToken();
       setLoading(true);
       setError("");
-      const token = await getToken();
       const response = await fetch(API_URL, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
@@ -74,7 +74,15 @@ export default function AdminAreasPage() {
     }
   }, [getToken]);
 
-  useEffect(() => { void loadAreas(); }, [loadAreas]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadAreas();
+    };
+    void load();
+    return () => { active = false; };
+  }, [loadAreas]);
 
   const updateField = <K extends keyof AreaForm>(key: K, value: AreaForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }));

@@ -48,6 +48,21 @@ type FormItem = {
   processingStatus: "PENDING" | "PROCESSED";
 };
 
+function buildFormItems(request: RecyclingRequest | null): FormItem[] {
+  if (!request) return [];
+  return request.items.map((item) => {
+    const saved = request.recycling.find((record) => record.wasteCategory === item.category);
+    return {
+      itemId: item._id,
+      recyclableWeightKg: saved ? String(saved.recyclableWeightKg) : "",
+      nonRecyclableWeightKg: saved ? String(saved.nonRecyclableWeightKg) : "",
+      recyclingCenter: saved?.recyclingCenter || "",
+      notes: saved?.notes || "",
+      processingStatus: saved?.processingStatus || "PENDING",
+    };
+  });
+}
+
 export default function OperatorRecyclingPage() {
   const [requests, setRequests] = useState<RecyclingRequest[]>([]);
   const [centers, setCenters] = useState<RecyclingCenterOption[]>([]);
@@ -67,11 +82,17 @@ export default function OperatorRecyclingPage() {
     return result.token as string;
   };
 
+  const selectRequest = (id: string, currentRequests: RecyclingRequest[]) => {
+    setSelectedId(id);
+    setFormItems(buildFormItems(currentRequests.find((request) => request._id === id) || null));
+    setMessage("");
+  };
+
   const loadRequests = async () => {
-    setLoading(true);
-    setError("");
     try {
       const token = await getToken();
+      setLoading(true);
+      setError("");
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/recycling/requests`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
@@ -79,8 +100,10 @@ export default function OperatorRecyclingPage() {
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || "Unable to load recycling requests.");
       const data: RecyclingRequest[] = result.data || [];
+      const nextId = data.some((request) => request._id === selectedId) ? selectedId : data[0]?._id || "";
       setRequests(data);
-      setSelectedId((current) => data.some((request) => request._id === current) ? current : data[0]?._id || "");
+      setSelectedId(nextId);
+      setFormItems(buildFormItems(data.find((request) => request._id === nextId) || null));
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Something went wrong.");
     } finally {
@@ -89,44 +112,52 @@ export default function OperatorRecyclingPage() {
   };
 
   useEffect(() => {
-    loadRequests();
-    const loadCenters = async () => {
+    let active = true;
+    const load = async () => {
       try {
         const token = await getToken();
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/recycling-centers`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.message || "Unable to load recycling centers.");
-        setCenters(result.data || []);
-      } catch (centerError) {
-        setError(centerError instanceof Error ? centerError.message : "Unable to load recycling centers.");
+        if (!active) return;
+        const [requestsResponse, centersResponse] = await Promise.all([
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/recycling/requests`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/operator/recycling-centers`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+        ]);
+        const [requestsResult, centersResult] = await Promise.all([
+          requestsResponse.json(),
+          centersResponse.json(),
+        ]);
+        if (!requestsResponse.ok || !requestsResult.success) {
+          throw new Error(requestsResult.message || "Unable to load recycling requests.");
+        }
+        if (!centersResponse.ok || !centersResult.success) {
+          throw new Error(centersResult.message || "Unable to load recycling centers.");
+        }
+        if (!active) return;
+        const data: RecyclingRequest[] = requestsResult.data || [];
+        setLoading(false);
+        setError("");
+        setRequests(data);
+        setCenters(centersResult.data || []);
+        const nextId = data[0]?._id || "";
+        setSelectedId(nextId);
+        setFormItems(buildFormItems(data.find((request) => request._id === nextId) || null));
+      } catch (loadError) {
+        if (active) {
+          setError(loadError instanceof Error ? loadError.message : "Unable to load recycling data.");
+          setLoading(false);
+        }
       }
     };
-    void loadCenters();
+    void load();
+    return () => { active = false; };
   }, []);
 
   const selectedRequest = requests.find((request) => request._id === selectedId) || null;
-
-  useEffect(() => {
-    if (!selectedRequest) {
-      setFormItems([]);
-      return;
-    }
-    setFormItems(selectedRequest.items.map((item) => {
-      const saved = selectedRequest.recycling.find((record) => record.wasteCategory === item.category);
-      return {
-        itemId: item._id,
-        recyclableWeightKg: saved ? String(saved.recyclableWeightKg) : "",
-        nonRecyclableWeightKg: saved ? String(saved.nonRecyclableWeightKg) : "",
-        recyclingCenter: saved?.recyclingCenter || "",
-        notes: saved?.notes || "",
-        processingStatus: saved?.processingStatus || "PENDING",
-      };
-    }));
-    setMessage("");
-  }, [selectedId, requests]);
 
   const updateItem = (index: number, patch: Partial<FormItem>) => {
     setFormItems((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
@@ -183,7 +214,7 @@ export default function OperatorRecyclingPage() {
             <h2 className="px-2 pb-3 text-sm font-bold text-slate-900">Paid collection requests</h2>
             <div className="space-y-2">
               {requests.map((request) => (
-                <button key={request._id} type="button" onClick={() => setSelectedId(request._id)} className={`w-full rounded-xl border p-3 text-left transition ${selectedId === request._id ? "border-emerald-300 bg-emerald-50" : "border-slate-100 hover:bg-slate-50"}`}>
+                <button key={request._id} type="button" onClick={() => selectRequest(request._id, requests)} className={`w-full rounded-xl border p-3 text-left transition ${selectedId === request._id ? "border-emerald-300 bg-emerald-50" : "border-slate-100 hover:bg-slate-50"}`}>
                   <span className="block text-sm font-bold text-slate-900">{request.requestNumber}</span>
                   <span className="mt-1 block text-xs text-slate-500">{request.areaName} · {request.items.length} categories</span>
                   <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${request.status === "COMPLETED" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{request.status}</span>
@@ -216,13 +247,13 @@ export default function OperatorRecyclingPage() {
                     <label className="text-sm font-semibold text-slate-700">Non-recyclable weight (kg)
                       <input required type="number" min="0" max={item.actualWeightKg} step="0.01" value={formItem.nonRecyclableWeightKg} disabled={selectedRequest.status === "COMPLETED"} onChange={(event) => updateItem(index, { nonRecyclableWeightKg: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600" />
                     </label>
-                    <label className="text-sm font-semibold text-slate-700">Recycling center <span className="text-red-600">*</span>
-                      <select required value={formItem.recyclingCenter} onChange={(event) => updateItem(index, { recyclingCenter: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
-                        <option value="">Select a recycling center</option>
+                    <label className="text-sm font-semibold text-slate-700">Recycling center (optional)
+                      <select value={formItem.recyclingCenter} onChange={(event) => updateItem(index, { recyclingCenter: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
+                        <option value="">No recycling center assigned</option>
                         {formItem.recyclingCenter && !centers.some((center) => center.centerName === formItem.recyclingCenter) ? <option value={formItem.recyclingCenter}>{formItem.recyclingCenter} (previously selected)</option> : null}
                         {centers.map((center) => <option key={center._id} value={center.centerName}>{center.centerName} · {center.cityOrDistrict}</option>)}
                       </select>
-                      {centers.length === 0 ? <span className="mt-1 block text-xs font-normal text-red-600">No active recycling centers are available. Ask Admin to add or activate a center before saving.</span> : <span className="mt-1 block text-xs font-normal text-slate-500">Select an active center for this waste category.</span>}
+                      <span className="mt-1 block text-xs font-normal text-slate-500">{centers.length === 0 ? "No active recycling centers are configured. You can still record processing without assigning a center." : "Select an active center if this category is sent to one."}</span>
                     </label>
                     <label className="text-sm font-semibold text-slate-700">Processing status
                       <select value={formItem.processingStatus} disabled={selectedRequest.status === "COMPLETED"} onChange={(event) => updateItem(index, { processingStatus: event.target.value as FormItem["processingStatus"] })} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-emerald-600">
@@ -237,8 +268,8 @@ export default function OperatorRecyclingPage() {
                   <p className={`mt-3 text-xs font-semibold ${Math.abs(total - item.actualWeightKg) <= 0.01 ? "text-emerald-700" : "text-amber-700"}`}>Recyclable + Non-recyclable = {total.toFixed(2)} kg / {item.actualWeightKg} kg actual</p>
                 </div>;
               })}
-              <p className="text-xs leading-5 text-slate-500">{selectedRequest.status === "COMPLETED" ? "This request is already completed. You can update the recycling center only; saved weights and processing status are locked." : "The two weights must add up to the actual collected weight for every category. The request becomes COMPLETED only when every category is marked PROCESSED."}</p>
-              <button type="submit" disabled={saving || centers.length === 0} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving recycling details..." : selectedRequest.status === "COMPLETED" ? "Update recycling center" : "Save recycling records"}</button>
+              <p className="text-xs leading-5 text-slate-500">{selectedRequest.status === "COMPLETED" ? "This request is already completed. Its recycling records are completely read-only and cannot be edited." : "The two weights must add up to the actual collected weight for every category. The request becomes COMPLETED only when every category is marked PROCESSED."}</p>
+              <button type="submit" disabled={saving || selectedRequest.status === "COMPLETED"} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving recycling details..." : selectedRequest.status === "COMPLETED" ? "Completed (read-only)" : "Save recycling records"}</button>
             </form>
           </section> : null}
         </div>}

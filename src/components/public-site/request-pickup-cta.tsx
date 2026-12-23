@@ -28,9 +28,7 @@ export default function RequestPickupCTA() {
       const user = result.data?.user;
 
       if (!user) {
-        setSessionError(
-          "Navbar shows you are logged in, but the pickup button received no user session. Please refresh the page and try again."
-        );
+        router.push("/login");
         return;
       }
 

@@ -5,27 +5,34 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
+function getDashboardPath(role?: string | null) {
+  switch (role?.toUpperCase()) {
+    case "ADMIN":
+      return "/admin/dashboard";
+    case "OPERATOR":
+      return "/operator/dashboard";
+    case "CUSTOMER":
+      return "/dashboard";
+    default:
+      return "";
+  }
+}
+
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, error } = authClient.useSession();
 
   useEffect(() => {
     if (isPending) return;
 
-    if (!session?.user) {
+    if (error || !session?.user) {
       router.replace("/login");
       return;
     }
 
-    const role = session.user.role;
-
-    if (!role) {
-      router.replace("/login");
-      return;
-    }
-
-    router.replace("/");
-  }, [session, isPending, router]);
+    const dashboardPath = getDashboardPath(session.user.role);
+    router.replace(dashboardPath || "/login");
+  }, [session, isPending, error, router]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50">

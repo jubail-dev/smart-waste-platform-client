@@ -38,6 +38,7 @@ function formatDate(value: string | null) {
 
 export default function CustomerPaymentHistoryPage() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [selectedPayment, setSelectedPayment] = useState<PaymentRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   useEffect(() => { if (error) notify("error", "Something needs attention", error); }, [error]);
@@ -171,16 +172,13 @@ export default function CustomerPaymentHistoryPage() {
                       </span>
                     </td>
                     <td className="px-5 py-4 text-right">
-                      {payment.requestId ? (
-                        <Link
-                          href={`/dashboard/requests/${payment.requestId}`}
-                          className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
-                        >
-                          View Details
-                        </Link>
-                      ) : (
-                        <span className="text-slate-400">Unavailable</span>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPayment(payment)}
+                        className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+                      >
+                        View Details
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -189,6 +187,40 @@ export default function CustomerPaymentHistoryPage() {
           </div>
         )}
       </section>
+
+      {selectedPayment ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPayment(null); }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="transaction-details-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">Transaction details</p>
+                <h2 id="transaction-details-title" className="mt-1 text-xl font-bold text-slate-900">
+                  {selectedPayment.requestNumber}
+                </h2>
+              </div>
+              <button type="button" onClick={() => setSelectedPayment(null)} aria-label="Close" className="rounded-lg px-3 py-1 text-2xl text-slate-400 hover:bg-slate-100">×</button>
+            </div>
+            <dl className="mt-6 space-y-4 text-sm">
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Transaction ID</dt><dd className="break-all text-right font-mono text-xs text-slate-800">{selectedPayment.transactionId || "Not available"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Amount</dt><dd className="font-semibold text-slate-900">৳{selectedPayment.amount.toFixed(2)} {selectedPayment.currency?.toUpperCase() || ""}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Payment method</dt><dd className="capitalize text-slate-800">{selectedPayment.paymentMethod}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Payment date</dt><dd className="text-slate-800">{formatDate(selectedPayment.paidAt || selectedPayment.createdAt)}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Status</dt><dd className="font-semibold text-slate-800">{selectedPayment.status}</dd></div>
+            </dl>
+            {selectedPayment.requestId ? (
+              <Link
+                href={`/dashboard/requests/${selectedPayment.requestId}`}
+                className="mt-6 inline-flex rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+              >
+                View related request →
+              </Link>
+            ) : null}
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

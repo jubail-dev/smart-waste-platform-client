@@ -33,6 +33,8 @@ type CollectionRequest = {
   createdAt?: string;
   updatedAt?: string;
   paymentStatus: string;
+  assignedOperator?: string | null;
+  assignedOperatorDetails?: { name?: string; email?: string; phone?: string } | null;
   estimatedFee: number;
   finalFee: number | null;
   recycling?: { categoryName: string; actualWeightKg: number; recyclableWeightKg: number; nonRecyclableWeightKg: number; recyclingCenter?: string; notes?: string; processingStatus: "PENDING" | "PROCESSED" }[];
@@ -152,7 +154,7 @@ export default function CustomerRequestDetailsPage() {
           <div>
             <p className="text-sm font-medium text-emerald-700">Collection Request</p>
             <h1 className="mt-2 text-2xl font-bold text-gray-900">{request.requestNumber}</h1>
-            <p className="mt-2 text-sm text-gray-500">Submitted {new Date(request.preferredPickupDate).toLocaleDateString()}</p>
+            <p className="mt-2 text-sm text-gray-500">Preferred pickup {new Date(request.preferredPickupDate).toLocaleDateString()}</p>
           </div>
           <span className="rounded-full bg-amber-50 px-4 py-2 text-xs font-bold text-amber-700">{request.status.replaceAll("_", " ")}</span>
         </div>
@@ -175,7 +177,7 @@ export default function CustomerRequestDetailsPage() {
                 const isLatest = index === timelineEntries.length - 1;
                 return (
                   <li key={`${entry.status}-${entry.changedAt}-${index}`} className="relative flex gap-4">
-                    {index !== request.statusHistory!.length - 1 ? (
+                    {index !== timelineEntries.length - 1 ? (
                       <span className="absolute left-[13px] top-8 h-[calc(100%+0.5rem)] w-px bg-emerald-200" aria-hidden="true" />
                     ) : null}
                     <span className={`relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${isLatest ? "bg-emerald-600 text-white ring-4 ring-emerald-100" : "border-2 border-emerald-300 bg-white text-emerald-700"}`}>
@@ -213,6 +215,7 @@ export default function CustomerRequestDetailsPage() {
           <div><p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Pickup Address</p><p className="mt-2 font-semibold text-gray-800">{request.pickupAddress}</p></div>
           <div><p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Preferred Pickup</p><p className="mt-2 font-semibold text-gray-800">{new Date(request.preferredPickupDate).toLocaleDateString()} · {request.preferredTimeSlot}</p></div>
           <div><p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Scheduled Pickup</p><p className="mt-2 font-semibold text-gray-800">{request.scheduledPickupDate ? `${new Date(request.scheduledPickupDate).toLocaleDateString()} · ${request.scheduledTimeSlot || ""}` : "Not scheduled yet"}</p></div>
+          <div><p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Assigned Operator</p><p className="mt-2 font-semibold text-gray-800">{request.assignedOperatorDetails?.name || "Not assigned yet"}</p>{request.assignedOperatorDetails?.phone ? <p className="mt-0.5 text-sm text-gray-600">{request.assignedOperatorDetails.phone}</p> : null}{request.assignedOperatorDetails?.email ? <p className="mt-0.5 text-sm text-gray-600">{request.assignedOperatorDetails.email}</p> : null}</div>
         </div>
 
         <section className="mt-7">

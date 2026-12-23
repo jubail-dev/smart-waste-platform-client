@@ -10,6 +10,7 @@ const navigationItems = [
   { label: "Dashboard", href: "/operator/dashboard", icon: "▦" },
   { label: "Assigned Requests", href: "/operator/requests", icon: "▤" },
   { label: "Waste Recycling", href: "/operator/recycling", icon: "♻" },
+  { label: "My Profile", href: "/operator/profile", icon: "♙" },
   { label: "Security Settings", href: "/operator/security", icon: "🔒" },
 ];
 

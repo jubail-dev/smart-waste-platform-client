@@ -82,7 +82,15 @@ export default function AdminPaymentsPage() {
     }
   }, [getToken, search, status]);
 
-  useEffect(() => { void loadPayments(pagination.page); }, [loadPayments, pagination.page]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadPayments(pagination.page);
+    };
+    void load();
+    return () => { active = false; };
+  }, [loadPayments, pagination.page]);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">

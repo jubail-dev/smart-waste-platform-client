@@ -95,7 +95,15 @@ export default function AdminRecyclingRecordsPage() {
     }
   }, [getToken, search, status, sortBy, sortOrder]);
 
-  useEffect(() => { void loadRecords(pagination.page); }, [loadRecords, pagination.page]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadRecords(pagination.page);
+    };
+    void load();
+    return () => { active = false; };
+  }, [loadRecords, pagination.page]);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">

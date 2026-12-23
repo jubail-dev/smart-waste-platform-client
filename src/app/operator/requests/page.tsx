@@ -147,23 +147,6 @@ export default function OperatorRequestsPage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
-              Operator Workspace
-            </p>
-            <h1 className="font-bold text-slate-900">My Assigned Requests</h1>
-          </div>
-          <Link
-            href="/operator/dashboard"
-            className="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
-          >
-            ← Dashboard
-          </Link>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-slate-950">

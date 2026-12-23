@@ -6,7 +6,6 @@ import { notify } from "@/components/ui/toast-provider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signOut } from "@/lib/auth-client";
 
 type Stats = {
   totalAssigned: number;
@@ -66,19 +65,8 @@ export default function OperatorDashboardPage() {
     return () => { active = false; };
   }, [router]);
 
-  const logout = async () => { await signOut(); router.replace("/login"); router.refresh(); };
-
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Smart Waste Platform</p><p className="font-bold text-slate-900">Operator Workspace</p></div>
-          <div className="flex items-center gap-3">
-            <Link href="/operator/requests" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">My Assigned Requests</Link>
-            <button onClick={logout} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Sign out</button>
-          </div>
-        </div>
-      </header>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <p className="text-sm font-semibold uppercase tracking-wider text-emerald-700">Overview</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Operator Dashboard</h1>

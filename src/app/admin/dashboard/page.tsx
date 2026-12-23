@@ -4,7 +4,6 @@ import { notify } from "@/components/ui/toast-provider";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { signOut } from "@/lib/auth-client";
 
 type Statistics = {
   totalCustomers: number;
@@ -153,15 +152,11 @@ function DistributionList({
   title,
   subtitle,
   items,
-  label,
-  value,
   suffix = "",
 }: {
   title: string;
   subtitle: string;
   items: { label: string; value: number }[];
-  label: string;
-  value: string;
   suffix?: string;
 }) {
   const max = Math.max(...items.map((item) => item.value), 1);
@@ -258,33 +253,8 @@ export default function AdminDashboardPage() {
     [dashboard.charts.recycling]
   );
 
-  const handleLogout = async () => {
-    await signOut();
-    router.replace("/login");
-    router.refresh();
-  };
-
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-2xl text-white">♻</div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Smart Waste Platform</p>
-              <p className="font-bold text-slate-900">Administration</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            Sign out
-          </button>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <p className="text-sm font-semibold uppercase tracking-wider text-emerald-700">Overview</p>
@@ -362,8 +332,6 @@ export default function AdminDashboardPage() {
                   label: `${item._id} (${item.requestCount} requests)`,
                   value: item.totalWeight,
                 }))}
-                label="Collection area"
-                value="Actual collected weight"
                 suffix="kg"
               />
             </section>
@@ -376,8 +344,6 @@ export default function AdminDashboardPage() {
                   { label: `${item._id} — Recyclable`, value: item.totalRecyclableWeight },
                   { label: `${item._id} — Non-recyclable`, value: item.totalNonRecyclableWeight },
                 ])}
-                label="Recycling center"
-                value="Recorded weight"
                 suffix="kg"
               />
               {dashboard.charts.recyclingCenterPerformance.length > 0 && (
@@ -395,16 +361,12 @@ export default function AdminDashboardPage() {
                   label: item._id || "Uncategorized",
                   value: item.weight,
                 }))}
-                label="Category"
-                value="Weight"
                 suffix="kg"
               />
               <DistributionList
                 title="Recycled vs Non-Recycled Waste"
                 subtitle="Recorded waste processing quantities"
                 items={recyclingItems}
-                label="Processing type"
-                value="Weight"
                 suffix="kg"
               />
             </section>

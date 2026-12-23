@@ -64,7 +64,15 @@ export default function AdminRecyclingCentersPage() {
     }
   }, [getToken]);
 
-  useEffect(() => { void loadCenters(); }, [loadCenters]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadCenters();
+    };
+    void load();
+    return () => { active = false; };
+  }, [loadCenters]);
 
   const updateField = <K extends keyof CenterForm>(key: K, value: CenterForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }));

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import RequestPickupLink from "@/components/public-site/request-pickup-link";
 import { getPublicWasteCategories } from "@/lib/public-api";
 
@@ -65,13 +64,18 @@ export default async function WasteCategoriesPage() {
                     ) : (
                       <p className="mt-4 text-xs text-slate-500">Accepted waste examples have not been added for this category yet.</p>
                     )}
-                    <details className="group mt-5 border-t border-slate-100 pt-4">
+                    <details id={`category-${category._id}`} className="group mt-5 border-t border-slate-100 pt-4">
                       <summary className="cursor-pointer list-none text-sm font-bold text-emerald-700 marker:hidden">
                         Category details <span className="ml-1 inline-block transition group-open:rotate-180">⌄</span>
                       </summary>
-                      <p className="mt-3 text-sm leading-6 text-slate-600">
-                        This category is currently active for collection. The category description and rate shown here are maintained by the platform administrator.
-                      </p>
+                      <div className="mt-3 space-y-2 text-sm leading-6 text-slate-600">
+                        <p><strong className="text-slate-800">{category.name}</strong> is active for collection at <strong className="text-emerald-800">৳{category.pricePerKg}/kg</strong>. Pricing and accepted materials are maintained by the platform administrator.</p>
+                        {category.acceptedWasteExamples?.length ? (
+                          <p>Accepted examples: {category.acceptedWasteExamples.join(", ")}.</p>
+                        ) : (
+                          <p>Accepted waste examples have not been added for this category yet. Contact the platform team if you are unsure whether an item belongs here.</p>
+                        )}
+                      </div>
                     </details>
                     <RequestPickupLink className="mt-5 inline-flex rounded-full bg-emerald-700 px-5 py-3 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">Request this pickup ↗</RequestPickupLink>
                   </div>

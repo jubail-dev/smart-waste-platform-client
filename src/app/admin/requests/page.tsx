@@ -99,7 +99,15 @@ export default function AdminRequestsPage() {
     }
   }, [getToken, search, status, paymentStatus, sortBy, sortOrder]);
 
-  useEffect(() => { void loadData(pagination.page); }, [loadData, pagination.page]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadData(pagination.page);
+    };
+    void load();
+    return () => { active = false; };
+  }, [loadData, pagination.page]);
 
   const canAssign = (request: CollectionRequest) =>
     !["COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "CANCELLED", "REJECTED"].includes(request.status);

@@ -89,7 +89,13 @@ export default function AdminCategoriesPage() {
   }, [getToken]);
 
   useEffect(() => {
-    void loadCategories();
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) await loadCategories();
+    };
+    void load();
+    return () => { active = false; };
   }, [loadCategories]);
 
   const updateField = <K extends keyof CategoryForm>(key: K, value: CategoryForm[K]) => {

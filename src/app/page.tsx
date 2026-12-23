@@ -15,12 +15,69 @@ const benefits = [
 ];
 
 const process = [
-  ["01", "Submit a request", "Choose waste categories and share your pickup details."],
-  ["02", "Admin reviews", "The team reviews the request and assigns an operator."],
-  ["03", "Pickup is scheduled", "The operator confirms a suitable pickup schedule."],
-  ["04", "Waste is collected", "Collected quantities and the final service fee are recorded."],
-  ["05", "Pay and recycle", "Complete payment and follow the waste processing journey."],
-];
+  ["01", "Submit a request", "Choose waste categories and share your pickup details.", "request"],
+  ["02", "Admin reviews", "The team reviews the request and assigns an operator.", "review"],
+  ["03", "Pickup is scheduled", "The operator confirms a suitable pickup schedule.", "schedule"],
+  ["04", "Waste is collected", "Collected quantities and the final service fee are recorded.", "collect"],
+  ["05", "Pay and recycle", "Complete payment and follow the waste processing journey.", "recycle"],
+] as const;
+
+const sortingGuide = [
+  ["Plastic", "Rinse bottles and containers, remove caps where required, and keep materials dry before collection."],
+  ["Paper", "Keep paper and cardboard clean and flat; remove plastic liners and food residue."],
+  ["Glass", "Separate glass jars and bottles and handle broken glass with care according to local guidance."],
+  ["Metal", "Empty and rinse cans and tins, then place them with your selected recyclable metal category."],
+] as const;
+
+function StepIllustration({ kind }: { kind: string }) {
+  const common = { viewBox: "0 0 48 48", fill: "none", className: "h-11 w-11 shrink-0 text-emerald-700", "aria-hidden": true as const };
+
+  if (kind === "request") {
+    return (
+      <svg {...common}>
+        <rect x="10" y="6" width="28" height="36" rx="5" stroke="currentColor" strokeWidth="2" />
+        <path d="M17 16h14M17 23h14M17 30h9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="34" cy="34" r="7" fill="#d1fae5" stroke="currentColor" strokeWidth="2" />
+        <path d="m31 34 2 2 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "review") {
+    return (
+      <svg {...common}>
+        <circle cx="24" cy="24" r="17" stroke="currentColor" strokeWidth="2" />
+        <path d="m17 24 5 5 10-11" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "schedule") {
+    return (
+      <svg {...common}>
+        <rect x="8" y="11" width="32" height="29" rx="5" stroke="currentColor" strokeWidth="2" />
+        <path d="M8 20h32M16 7v8M32 7v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="24" cy="30" r="5" fill="#d1fae5" stroke="currentColor" strokeWidth="2" />
+        <path d="M24 27v3l2 1.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "collect") {
+    return (
+      <svg {...common}>
+        <path d="M9 17h30l-3 23H12L9 17Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M16 17v-5a8 8 0 0 1 16 0v5" stroke="currentColor" strokeWidth="2" />
+        <path d="M19 26h10M24 22v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M17 15h14l-2 26H19l-2-26Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M14 15h20M19 10h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M21 24c1 4 2 7 3 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M27 24c-1 4-2 7-3 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
@@ -121,15 +178,18 @@ export default function Home() {
             <Link href="/services" className="mt-8 inline-flex rounded-full border border-emerald-700 px-6 py-3.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-700 hover:text-white">See how our services work</Link>
           </div>
           <div className="space-y-4">
-            {process.map(([number, title, description], index) => (
+            {process.map(([number, title, description, kind], index) => (
               <div key={number} className="flex gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex flex-col items-center">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">{number}</span>
                   {index !== process.length - 1 && <span className="mt-2 h-full min-h-5 w-px bg-emerald-100" />}
                 </div>
-                <div className="pb-1">
-                  <h3 className="text-base font-extrabold text-slate-900">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                <div className="flex min-w-0 flex-1 items-start gap-4 pb-1">
+                  <div className="hidden rounded-2xl bg-emerald-50 p-2.5 sm:block"><StepIllustration kind={kind} /></div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-slate-900">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -149,6 +209,23 @@ export default function Home() {
             <div className="min-h-48 rounded-[2rem] bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1532996122724-a3c354a0b15b?auto=format&fit=crop&w=700&q=80')" }} />
             <div className="mt-10 min-h-48 rounded-[2rem] bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=700&q=80')" }} />
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Sorting guide</p>
+          <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Prepare materials the right way.</h2>
+          <p className="mt-4 text-sm leading-7 text-slate-600">Simple preparation habits help collection teams sort and recycle materials more effectively. Always check your active categories for platform-specific acceptance.</p>
+        </div>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {sortingGuide.map(([material, guidance]) => (
+            <article key={material} className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-700" aria-hidden="true">♻</span>
+              <h3 className="mt-6 text-xl font-extrabold text-slate-900">{material}</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">{guidance}</p>
+            </article>
+          ))}
         </div>
       </section>
 

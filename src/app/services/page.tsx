@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RequestPickupLink from "@/components/public-site/request-pickup-link";
 import WasteCategoryCard from "@/components/public-site/waste-category-card";
 import { getPublicWasteCategories } from "@/lib/public-api";
 
@@ -40,7 +41,7 @@ export default async function ServicesPage() {
           <p className="mt-6 max-w-2xl text-base leading-8 text-emerald-50/75 sm:text-lg">
             Use one connected platform to request collection, follow progress and understand the next steps in responsible waste handling.
           </p>
-          <Link href="/login" className="mt-8 inline-flex rounded-full bg-emerald-400 px-6 py-3.5 text-sm font-extrabold text-emerald-950 transition hover:bg-emerald-300">Request a pickup <span className="ml-2">↗</span></Link>
+          <RequestPickupLink className="mt-8 inline-flex rounded-full bg-emerald-400 px-6 py-3.5 text-sm font-extrabold text-emerald-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-60">Request a pickup <span className="ml-2">↗</span></RequestPickupLink>
         </div>
       </section>
 

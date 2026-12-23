@@ -141,16 +141,28 @@ export default function NotificationBell() {
   }, [getToken, userId]);
 
   useEffect(() => {
+    let active = true;
+    hasLoadedRef.current = false;
+
     if (userId) {
-      hasLoadedRef.current = false;
-      void loadNotifications();
-      return;
+      const load = async () => {
+        await Promise.resolve();
+        if (active) await loadNotifications();
+      };
+      void load();
+      return () => { active = false; };
     }
 
-    hasLoadedRef.current = false;
-    setNotifications([]);
-    setUnreadCount(0);
-    setIsOpen(false);
+    const reset = async () => {
+      await Promise.resolve();
+      if (active) {
+        setNotifications([]);
+        setUnreadCount(0);
+        setIsOpen(false);
+      }
+    };
+    void reset();
+    return () => { active = false; };
   }, [loadNotifications, userId]);
 
   useEffect(() => {
